@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { ensureSeeded } from "@/db/seed";
+import { ensureSchema } from "@/db/seed";
 import {
   users,
   connections,
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    await ensureSeeded();
+    await ensureSchema();
 
     const [
       allUsers,
@@ -78,3 +78,4 @@ export async function GET() {
     );
   }
 }
+
