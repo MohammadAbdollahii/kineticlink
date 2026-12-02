@@ -1,87 +1,77 @@
-import { NextRequest, NextResponse } from "next/server";
+
+import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { users } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { ensureSchema } from "@/db/seed";
+import {
+  users,
+  connections,
+  programTemplates,
+  templateDays,
+  templateExercises,
+  assignments,
+  messages,
+  workoutLogs,
+  exerciseLibrary,
+} from "@/db/schema";
+import { asc, desc } from "drizzle-orm";
 
-export async function POST(req: NextRequest) {
+export const dynamic = "force-dynamic";
+
+export async function GET() {
   try {
-    const body = await req.json();
-    const {
-      name,
-      handle,
-      role,
-      phone,
-      gymName,
-      specialty,
-      bio,
-      avatarColor,
-    } = body;
+    await ensureSchema();
 
-    if (!name || !handle || !role) {
-      return NextResponse.json(
-        { error: "name, handle و role الزامی است" },
-        { status: 400 }
-      );
-    }
+    const [
+      allUsers,
+      allConnections,
+      allTemplates,
+      allDays,
+      allExercises,
+      allAssignments,
+      allMessages,
+      allLogs,
+      allLibrary,
+    ] = await Promise.all([
+      db.select().from(users).orderBy(asc(users.id)),
+      db.select().from(connections).orderBy(asc(connections.id)),
+      db.select().from(programTemplates)
+        .orderBy(asc(programTemplates.coachId), asc(programTemplates.id)),
+      db.select().from(templateDays)
+        .orderBy(asc(templateDays.dayNumber), asc(templateDays.id)),
+      db.select().from(templateExercises)
+        .orderBy(asc(templateExercises.orderIndex), asc(templateExercises.id)),
+      db.select().from(assignments).orderBy(asc(assignments.id)),
+      db.select().from(messages).orderBy(desc(messages.id)),
+      db.select().from(workoutLogs).orderBy(asc(workoutLogs.id)),
+      db.select().from(exerciseLibrary).orderBy(asc(exerciseLibrary.id)),
+    ]);
 
-    const palette = ["#D7FF3E", "#FF7A2F", "#4EA8FF", "#FF5C8A", "#3ED8C0"];
-    const [created] = await db
-      .insert(users)
-      .values({
-        name: String(name).trim(),
-        handle: String(handle).trim().toLowerCase(),
-        role: role === "coach" ? "coach" : "athlete",
-        phone: phone ? String(phone) : null,
-        gymName: gymName ? String(gymName) : null,
-        specialty: specialty ? String(specialty) : null,
-        bio: bio ? String(bio) : null,
-        avatarColor: avatarColor || palette[Math.floor(Math.random() * palette.length)],
-      })
-      .returning();
+    const templates = allTemplates.map((t) => ({
+      ...t,
+      days: allDays
+        .filter((d) => d.templateId === t.id)
+        .map((d) => ({
+          ...d,
+          exercises: allExercises.filter(
+            (e) => e.templateDayId === d.id
+          ),
+        })),
+    }));
 
-    return NextResponse.json({ user: created });
+    return NextResponse.json({
+      users: allUsers,
+      connections: allConnections,
+      templates,
+      assignments: allAssignments,
+      messages: allMessages,
+      logs: allLogs,
+      library: allLibrary,
+    });
   } catch (error) {
-    console.error("POST /api/users error:", error);
+    console.error("bootstrap error:", error);
+
     return NextResponse.json(
-      { error: "ساخت حساب کاربری ناموفق بود" },
-      { status: 500 }
-    );
-  }
-}
-
-export async function PATCH(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const { id, name, phone, gymName, specialty, bio, avatarColor } = body;
-    if (!id) {
-      return NextResponse.json({ error: "id الزامی است" }, { status: 400 });
-    }
-
-    const rows = await db.select().from(users).where(eq(users.id, Number(id)));
-    if (rows.length === 0) {
-      return NextResponse.json({ error: "کاربر یافت نشد" }, { status: 404 });
-    }
-    const cur = rows[0];
-
-    const [updated] = await db
-      .update(users)
-      .set({
-        name: name !== undefined ? String(name) : cur.name,
-        phone: phone !== undefined ? phone : cur.phone,
-        gymName: gymName !== undefined ? gymName : cur.gymName,
-        specialty: specialty !== undefined ? specialty : cur.specialty,
-        bio: bio !== undefined ? bio : cur.bio,
-        avatarColor:
-          avatarColor !== undefined ? String(avatarColor) : cur.avatarColor,
-      })
-      .where(eq(users.id, Number(id)))
-      .returning();
-
-    return NextResponse.json({ user: updated });
-  } catch (error) {
-    console.error("PATCH /api/users error:", error);
-    return NextResponse.json(
-      { error: "بروزرسانی پروفایل ناموفق بود" },
+      { error: "Failed to load app data" },
       { status: 500 }
     );
   }
