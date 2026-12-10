@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
   serial,
@@ -6,6 +7,7 @@ import {
   real,
   boolean,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 // ── کاربران (مربی یا ورزشکار) ──────────────────────────────────────────────
@@ -20,7 +22,9 @@ export const users = pgTable("kp_users", {
   specialty: text("specialty"), // برای مربی: تخصص | برای ورزشکار: دسته وزنی/هدف
   bio: text("bio"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => [
+  uniqueIndex("kp_users_handle_unique").on(sql`lower(${table.handle})`),
+]);
 
 // ── ارتباط مربی و شاگرد ────────────────────────────────────────────────────
 export const connections = pgTable("kp_connections", {

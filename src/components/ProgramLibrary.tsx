@@ -566,6 +566,7 @@ export function ProgramLibrary({
         title="ساخت برنامه تمرینی جدید"
         subtitle="در پروفایل مربی ذخیره می‌شود و بارها قابل استفاده است"
         wide
+        topAligned
       >
         <div className="flex flex-col gap-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
