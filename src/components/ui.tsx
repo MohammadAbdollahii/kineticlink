@@ -175,6 +175,7 @@ export function Modal({
   subtitle,
   children,
   wide = false,
+  topAligned = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -182,16 +183,27 @@ export function Modal({
   subtitle?: string;
   children: React.ReactNode;
   wide?: boolean;
+  topAligned?: boolean;
 }) {
   if (!open) return null;
+
+  const overlayPosition = topAligned
+    ? "items-end sm:items-start sm:px-4 sm:pt-6 sm:pb-4"
+    : "items-end sm:items-center sm:p-4";
+  const panelHeight = topAligned
+    ? "max-h-[calc(100dvh-0.5rem)] sm:max-h-[calc(100dvh-2.5rem)]"
+    : "max-h-[calc(100dvh-0.5rem)] sm:max-h-[calc(100dvh-2rem)]";
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4 overflow-y-auto">
+    <div
+      className={`fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex justify-center overflow-y-auto ${overlayPosition}`}
+    >
       <div
         className={`bg-[#141922] border border-[#262F40] rounded-t-3xl sm:rounded-3xl w-full ${
           wide ? "sm:max-w-3xl" : "sm:max-w-lg"
-        } shadow-2xl`}
+        } ${panelHeight} flex flex-col overflow-hidden shadow-2xl`}
       >
-        <div className="flex items-start justify-between gap-3 p-5 border-b border-[#212937]">
+        <div className="flex items-start justify-between gap-3 p-5 border-b border-[#212937] shrink-0">
           <div>
             <h3 className="text-base font-extrabold text-white">{title}</h3>
             {subtitle && (
@@ -206,7 +218,9 @@ export function Modal({
             <X className="w-4 h-4" />
           </button>
         </div>
-        <div className="p-5">{children}</div>
+        <div className="p-5 min-h-0 overflow-y-auto overscroll-contain">
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -20,6 +20,9 @@ export async function ensureSchema(): Promise<void> {
           created_at TIMESTAMP DEFAULT NOW()
         );
 
+        CREATE UNIQUE INDEX IF NOT EXISTS kp_users_handle_unique
+          ON kp_users (LOWER(handle));
+
         CREATE TABLE IF NOT EXISTS kp_connections (
           id SERIAL PRIMARY KEY,
           coach_id INTEGER NOT NULL,

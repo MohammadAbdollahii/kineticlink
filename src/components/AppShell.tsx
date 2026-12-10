@@ -43,7 +43,12 @@ type AthleteTab = "program" | "chat" | "coaches" | "profile";
 
 export function AppShell() {
   const [data, setData] = useState<WorkspaceData | null>(null);
-  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<number | null>(() => {
+    if (typeof window === "undefined") return null;
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    const id = Number(stored);
+    return stored && Number.isSafeInteger(id) && id > 0 ? id : null;
+  });
   const [coachTab, setCoachTab] = useState<CoachTab>("chat");
   const [athleteTab, setAthleteTab] = useState<AthleteTab>("program");
   const [toast, setToast] = useState<string>("");
@@ -55,10 +60,22 @@ export function AppShell() {
   }, []);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored) setCurrentUserId(Number(stored));
-    refresh();
-  }, [refresh]);
+    let cancelled = false;
+
+    const loadInitialWorkspace = async () => {
+      try {
+        const initialData = await api<WorkspaceData>("/api/bootstrap", "GET");
+        if (!cancelled) setData(initialData);
+      } catch (error) {
+        console.error("Failed to load workspace:", error);
+      }
+    };
+
+    void loadInitialWorkspace();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const notify = (msg: string) => {
     setToast(msg);
@@ -71,12 +88,15 @@ export function AppShell() {
   );
 
   // ── ورود / ثبت‌نام ──────────────────────────────────────────────────────
-  const handleLogin = (user: User) => {
+  const handleLogin = (user: User, selectedRole: Role): boolean => {
+    if (user.role !== selectedRole) return false;
+
     window.localStorage.setItem(STORAGE_KEY, String(user.id));
     setCurrentUserId(user.id);
     setCoachTab("chat");
     setAthleteTab("program");
     notify(`خوش آمدی ${user.name}`);
+    return true;
   };
 
   const handleLogout = () => {
@@ -97,7 +117,9 @@ export function AppShell() {
       bio: null,
     });
     await refresh();
-    handleLogin(res.user);
+    if (!handleLogin(res.user, payload.role)) {
+      throw new Error("نوع حساب ایجادشده با نقش انتخاب‌شده مطابقت ندارد.");
+    }
   };
 
   // ── پیام‌ها ─────────────────────────────────────────────────────────────

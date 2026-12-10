@@ -40,7 +40,7 @@ export function Onboarding({
   onRegister,
 }: {
   users: User[];
-  onLogin: (user: User) => void;
+  onLogin: (user: User, selectedRole: Role) => boolean;
   onRegister: (payload: {
     name: string;
     handle: string;
@@ -61,6 +61,22 @@ export function Onboarding({
   const [error, setError] = useState("");
 
   const candidates = users.filter((u) => u.role === role);
+
+  const submitLogin = (user: User) => {
+    if (user.role !== role) {
+      setError(
+        user.role === "coach"
+          ? "این حساب مربی است؛ برای ورود تب مربی را انتخاب کن."
+          : "این حساب ورزشکار است؛ برای ورود تب ورزشکار را انتخاب کن."
+      );
+      return;
+    }
+
+    setError("");
+    if (!onLogin(user, role)) {
+      setError("نوع حساب با نقش انتخاب‌شده مطابقت ندارد.");
+    }
+  };
 
   const submitRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -156,7 +172,10 @@ export function Onboarding({
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={() => setRole("coach")}
+                onClick={() => {
+                  setRole("coach");
+                  setError("");
+                }}
                 className={`p-4 rounded-2xl border text-start transition ${
                   role === "coach"
                     ? "bg-[#D7FF3E] border-[#D7FF3E] text-[#0B0E14]"
@@ -176,7 +195,10 @@ export function Onboarding({
 
               <button
                 type="button"
-                onClick={() => setRole("athlete")}
+                onClick={() => {
+                  setRole("athlete");
+                  setError("");
+                }}
                 className={`p-4 rounded-2xl border text-start transition ${
                   role === "athlete"
                     ? "bg-[#FF7A2F] border-[#FF7A2F] text-[#0B0E14]"
@@ -222,6 +244,12 @@ export function Onboarding({
             </button>
           </div>
 
+          {error && (
+            <div className="text-xs font-bold text-[#FF8A8A] bg-[#FF5C5C]/10 border border-[#FF5C5C]/30 rounded-xl px-3 py-2">
+              {error}
+            </div>
+          )}
+
           {mode === "login" ? (
             <div className="flex flex-col gap-3">
               <div className="text-xs font-bold text-[#8C97A8]">
@@ -230,25 +258,31 @@ export function Onboarding({
               </div>
 
               <div className="flex flex-col gap-2">
-                {candidates.map((u) => (
-                  <button
-                    key={u.id}
-                    type="button"
-                    onClick={() => onLogin(u)}
-                    className="flex items-center gap-3 bg-[#141922] hover:bg-[#1B2230] border border-[#212937] hover:border-[#D7FF3E]/50 rounded-2xl p-3.5 text-start transition group"
-                  >
-                    <Avatar name={u.name} color={u.avatarColor} />
-                    <div className="flex-1 min-w-0">
-                      <div className="text-sm font-extrabold text-white truncate">
-                        {u.name}
+                {candidates.length === 0 ? (
+                  <div className="rounded-2xl border border-[#212937] bg-[#141922] px-4 py-5 text-center text-xs text-[#8C97A8]">
+                    حسابی برای این نقش پیدا نشد. برای ساخت حساب جدید، تب ثبت‌نام را انتخاب کن.
+                  </div>
+                ) : (
+                  candidates.map((u) => (
+                    <button
+                      key={u.id}
+                      type="button"
+                      onClick={() => submitLogin(u)}
+                      className="flex items-center gap-3 bg-[#141922] hover:bg-[#1B2230] border border-[#212937] hover:border-[#D7FF3E]/50 rounded-2xl p-3.5 text-start transition group"
+                    >
+                      <Avatar name={u.name} color={u.avatarColor} />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-extrabold text-white truncate">
+                          {u.name}
+                        </div>
+                        <div className="text-[11px] text-[#8C97A8] truncate">
+                          {u.specialty || `@${u.handle}`}
+                        </div>
                       </div>
-                      <div className="text-[11px] text-[#8C97A8] truncate">
-                        {u.specialty || `@${u.handle}`}
-                      </div>
-                    </div>
-                    <ArrowLeft className="w-4 h-4 text-[#5B6577] group-hover:text-[#D7FF3E] transition shrink-0" />
-                  </button>
-                ))}
+                      <ArrowLeft className="w-4 h-4 text-[#5B6577] group-hover:text-[#D7FF3E] transition shrink-0" />
+                    </button>
+                  ))
+                )}
               </div>
 
               <div className="flex items-center gap-2 pt-1">
@@ -316,12 +350,6 @@ export function Onboarding({
                     className={inputClass}
                   />
                 </Field>
-              )}
-
-              {error && (
-                <div className="text-xs font-bold text-[#FF8A8A] bg-[#FF5C5C]/10 border border-[#FF5C5C]/30 rounded-xl px-3 py-2">
-                  {error}
-                </div>
               )}
 
               <Button type="submit" disabled={busy} className="w-full">
