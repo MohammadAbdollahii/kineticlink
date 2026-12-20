@@ -6,6 +6,21 @@ import {
   templateExercises,
 } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { exerciseVideoSearchUrl } from "@/lib/exercise-utils";
+
+function safeExerciseVideoUrl(value: unknown, exerciseName: string): string {
+  if (typeof value === "string" && value.trim()) {
+    try {
+      const url = new URL(value.trim());
+      if (url.protocol === "https:" || url.protocol === "http:") {
+        return url.toString();
+      }
+    } catch {
+      // Use the standard video search link for malformed or unsafe URLs.
+    }
+  }
+  return exerciseVideoSearchUrl(exerciseName);
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -87,6 +102,7 @@ export async function POST(req: NextRequest) {
               restSec: e.restSec,
               rpe: e.rpe,
               note: e.note,
+              videoUrl: e.videoUrl,
             }))
           );
         }
@@ -137,15 +153,17 @@ export async function POST(req: NextRequest) {
         await db.insert(templateExercises).values(
           exercises.map((raw: unknown, idx: number) => {
             const e = (raw || {}) as Record<string, unknown>;
+            const name = String(e.name || "حرکت جدید");
             return {
               templateDayId: dayRow.id,
               orderIndex: idx + 1,
-              name: String(e.name || "حرکت جدید"),
+              name,
               sets: Number(e.sets || 3),
               reps: String(e.reps || "10-12"),
               restSec: Number(e.restSec || 90),
               rpe: Number(e.rpe || 8),
               note: e.note ? String(e.note) : null,
+              videoUrl: safeExerciseVideoUrl(e.videoUrl, name),
             };
           })
         );

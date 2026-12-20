@@ -69,6 +69,7 @@ export const templateExercises = pgTable("kp_template_exercises", {
   restSec: integer("rest_sec").notNull().default(90),
   rpe: real("rpe").notNull().default(8),
   note: text("note"),
+  videoUrl: text("video_url"),
 });
 
 // ── برنامه اختصاص‌یافته به یک ورزشکار ─────────────────────────────────────
@@ -134,6 +135,11 @@ export const workoutLogs = pgTable("kp_workout_logs", {
 export const exerciseLibrary = pgTable("kp_exercise_library", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  englishName: text("english_name"),
   muscle: text("muscle").notNull(),
   equipment: text("equipment").notNull(),
+  videoUrl: text("video_url"),
+  instructions: text("instructions"),
+  coachId: integer("coach_id"), // null means included in the shared catalog
+  createdAt: timestamp("created_at").defaultNow(),
 });

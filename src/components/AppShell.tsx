@@ -29,7 +29,9 @@ import {
 import {
   api,
   type Assignment,
+  type LibraryExercise,
   type Message,
+  type NewLibraryExercise,
   type ProgramTemplate,
   type Role,
   type User,
@@ -204,6 +206,7 @@ export function AppShell() {
         restSec: number;
         rpe: number;
         note: string;
+        videoUrl?: string | null;
       }>;
     }>;
   }) => {
@@ -211,6 +214,22 @@ export function AppShell() {
     await api("/api/templates", "POST", { coachId: viewer.id, ...payload });
     await refresh();
     notify("برنامه در پروفایل مربی ذخیره شد");
+  };
+
+  const handleCreateExercise = async (
+    payload: NewLibraryExercise
+  ): Promise<LibraryExercise> => {
+    if (!viewer || viewer.role !== "coach") {
+      throw new Error("فقط حساب مربی می‌تواند حرکت جدید اضافه کند.");
+    }
+    const result = await api<{ exercise: LibraryExercise }>(
+      "/api/exercises",
+      "POST",
+      { ...payload, coachId: viewer.id }
+    );
+    await refresh();
+    notify("حرکت به کتابخانهٔ شخصی اضافه شد");
+    return result.exercise;
   };
 
   const handleDuplicate = async (templateId: number) => {
@@ -578,6 +597,7 @@ export function AppShell() {
                   connections={data.connections}
                   assignments={data.assignments}
                   onCreate={handleCreateTemplate}
+                  onCreateExercise={handleCreateExercise}
                   onDuplicate={handleDuplicate}
                   onDelete={handleDeleteTemplate}
                   onToggleArchive={handleToggleArchive}

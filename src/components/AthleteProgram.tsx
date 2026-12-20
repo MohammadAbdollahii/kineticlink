@@ -10,6 +10,7 @@ import {
   CalendarDays,
   ClipboardList,
   Pause,
+  Play,
 } from "lucide-react";
 import {
   Avatar,
@@ -25,6 +26,7 @@ import type {
   User,
   WorkoutLog,
 } from "@/lib/types";
+import { exerciseVideoSearchUrl } from "@/lib/exercise-utils";
 
 export function AthleteProgram({
   viewer,
@@ -292,6 +294,15 @@ export function AthleteProgram({
                         {ex.note}
                       </p>
                     )}
+                    <a
+                      href={ex.videoUrl || exerciseVideoSearchUrl(ex.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-bold text-[#D7FF3E] hover:underline"
+                    >
+                      <Play className="w-3 h-3 fill-current" />
+                      ویدئوی آموزشی
+                    </a>
                   </div>
                 </div>
 
