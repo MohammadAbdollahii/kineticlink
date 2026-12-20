@@ -1,5 +1,6 @@
 import React from "react";
 import type { LibraryExercise } from "@/lib/types";
+import { getExerciseAnimationUrl } from "@/lib/exercise-animations";
 
 type MotionKind = "squat" | "bench" | "deadlift" | "push-up" | "curl";
 
@@ -252,12 +253,35 @@ export function ExerciseGuide({
   );
   const resolvedEnglishName = englishName ?? libraryExercise?.englishName;
   const resolvedInstructions = instructions ?? libraryExercise?.instructions;
+  const animationUrl = getExerciseAnimationUrl(resolvedEnglishName, exerciseName);
   const motion = getMotionKind(exerciseName, resolvedEnglishName);
-  if (!motion && !resolvedInstructions) return null;
+  if (!animationUrl && !motion && !resolvedInstructions) return null;
 
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-[#263143] bg-[#0E131B] p-3">
-      {motion && (
+      {animationUrl ? (
+        <div>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="text-[11px] font-extrabold text-white">انیمیشن سه‌بعدی حرکت</div>
+            <div className="rounded-full border border-[#D7FF3E]/20 bg-[#D7FF3E]/8 px-2 py-1 text-[9px] font-bold text-[#D7FF3E]">
+              {libraryExercise?.muscle || "عضلات هدف"}
+            </div>
+          </div>
+          <div className="relative overflow-hidden rounded-xl border border-[#263143] bg-[#121822]">
+            {/* Animated WebP loop (0->1->0 seamless cycle); plain img avoids Next image optimization disabling animation */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={animationUrl}
+              alt={`انیمیشن سه‌بعدی ${resolvedEnglishName || exerciseName} با نمایش عضلات هدف`}
+              className="block aspect-[5/4] w-full bg-[#121822] object-contain"
+              loading="lazy"
+            />
+          </div>
+          <p className="mt-2 text-[9px] leading-relaxed text-[#738096]">
+            عضلات هدف هر حرکت با رنگ زرد درخشان مشخص شده‌اند.
+          </p>
+        </div>
+      ) : motion ? (
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="text-[11px] font-extrabold text-white">انیمیشن شماتیک</div>
@@ -284,7 +308,7 @@ export function ExerciseGuide({
             تصویر شماتیک فقط مسیر کلی حرکت را نشان می‌دهد؛ وزنه و دامنه را با راهنمایی مربی و بدون درد انتخاب کن.
           </p>
         </div>
-      )}
+      ) : null}
       {resolvedInstructions && (
         <div className="rounded-lg border border-[#212937] bg-[#141922] px-3 py-2">
           <div className="mb-1 text-[10px] font-extrabold text-[#72D8FF]">نکتهٔ اجرای حرکت</div>
