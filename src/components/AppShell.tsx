@@ -33,6 +33,7 @@ import {
   type Message,
   type NewLibraryExercise,
   type ProgramTemplate,
+  type ProgramTemplateDraft,
   type Role,
   type User,
   type WorkspaceData,
@@ -190,30 +191,20 @@ export function AppShell() {
   };
 
   // ── کتابخانه برنامه‌ها ──────────────────────────────────────────────────
-  const handleCreateTemplate = async (payload: {
-    title: string;
-    goal: string;
-    weeks: number;
-    daysPerWeek: number;
-    level: string;
-    description: string;
-    days: Array<{
-      title: string;
-      exercises: Array<{
-        name: string;
-        sets: number;
-        reps: string;
-        restSec: number;
-        rpe: number;
-        note: string;
-        videoUrl?: string | null;
-      }>;
-    }>;
-  }) => {
+  const handleCreateTemplate = async (payload: ProgramTemplateDraft) => {
     if (!viewer) return;
     await api("/api/templates", "POST", { coachId: viewer.id, ...payload });
     await refresh();
     notify("برنامه در پروفایل مربی ذخیره شد");
+  };
+
+  const handleUpdateTemplate = async (
+    templateId: number,
+    payload: ProgramTemplateDraft
+  ) => {
+    await api("/api/templates", "PATCH", { id: templateId, ...payload });
+    await refresh();
+    notify("برنامه با همهٔ روزها و حرکات به‌روزرسانی شد");
   };
 
   const handleCreateExercise = async (
@@ -597,6 +588,7 @@ export function AppShell() {
                   connections={data.connections}
                   assignments={data.assignments}
                   onCreate={handleCreateTemplate}
+                  onUpdate={handleUpdateTemplate}
                   onCreateExercise={handleCreateExercise}
                   onDuplicate={handleDuplicate}
                   onDelete={handleDeleteTemplate}

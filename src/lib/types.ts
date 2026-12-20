@@ -56,6 +56,31 @@ export interface ProgramTemplate {
   days: TemplateDay[];
 }
 
+export interface ProgramTemplateDraftExercise {
+  name: string;
+  sets: number;
+  reps: string;
+  restSec: number;
+  rpe: number;
+  note: string;
+  videoUrl?: string | null;
+}
+
+export interface ProgramTemplateDraftDay {
+  title: string;
+  exercises: ProgramTemplateDraftExercise[];
+}
+
+export interface ProgramTemplateDraft {
+  title: string;
+  goal: string;
+  weeks: number;
+  daysPerWeek: number;
+  level: string;
+  description: string;
+  days: ProgramTemplateDraftDay[];
+}
+
 export interface Assignment {
   id: number;
   coachId: number;

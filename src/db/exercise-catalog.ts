@@ -168,4 +168,3 @@ export const DEFAULT_EXERCISES: DefaultExercise[] = [
   { name: "پرس آپ اسکاپولا", englishName: "Scapular Push-Up", muscle: "کنترل کتف", equipment: "وزن بدن", instructions: "آرنج‌ها صاف بمانند و فقط کتف‌ها را جمع و از هم دور کن." },
   { name: "چرخش خارجی شانه با کش سبک", englishName: "Light Band Shoulder External Rotation", muscle: "تحرک‌پذیری شانه", equipment: "کش مقاومتی", instructions: "مقاومت کم انتخاب کن و حرکت را آرام، بدون درد و با آرنج ثابت انجام بده." },
 ];
-
