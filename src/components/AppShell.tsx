@@ -29,8 +29,11 @@ import {
 import {
   api,
   type Assignment,
+  type LibraryExercise,
   type Message,
+  type NewLibraryExercise,
   type ProgramTemplate,
+  type ProgramTemplateDraft,
   type Role,
   type User,
   type WorkspaceData,
@@ -188,29 +191,36 @@ export function AppShell() {
   };
 
   // ── کتابخانه برنامه‌ها ──────────────────────────────────────────────────
-  const handleCreateTemplate = async (payload: {
-    title: string;
-    goal: string;
-    weeks: number;
-    daysPerWeek: number;
-    level: string;
-    description: string;
-    days: Array<{
-      title: string;
-      exercises: Array<{
-        name: string;
-        sets: number;
-        reps: string;
-        restSec: number;
-        rpe: number;
-        note: string;
-      }>;
-    }>;
-  }) => {
+  const handleCreateTemplate = async (payload: ProgramTemplateDraft) => {
     if (!viewer) return;
     await api("/api/templates", "POST", { coachId: viewer.id, ...payload });
     await refresh();
     notify("برنامه در پروفایل مربی ذخیره شد");
+  };
+
+  const handleUpdateTemplate = async (
+    templateId: number,
+    payload: ProgramTemplateDraft
+  ) => {
+    await api("/api/templates", "PATCH", { id: templateId, ...payload });
+    await refresh();
+    notify("برنامه با همهٔ روزها و حرکات به‌روزرسانی شد");
+  };
+
+  const handleCreateExercise = async (
+    payload: NewLibraryExercise
+  ): Promise<LibraryExercise> => {
+    if (!viewer || viewer.role !== "coach") {
+      throw new Error("فقط حساب مربی می‌تواند حرکت جدید اضافه کند.");
+    }
+    const result = await api<{ exercise: LibraryExercise }>(
+      "/api/exercises",
+      "POST",
+      { ...payload, coachId: viewer.id }
+    );
+    await refresh();
+    notify("حرکت به کتابخانهٔ شخصی اضافه شد");
+    return result.exercise;
   };
 
   const handleDuplicate = async (templateId: number) => {
@@ -578,6 +588,8 @@ export function AppShell() {
                   connections={data.connections}
                   assignments={data.assignments}
                   onCreate={handleCreateTemplate}
+                  onUpdate={handleUpdateTemplate}
+                  onCreateExercise={handleCreateExercise}
                   onDuplicate={handleDuplicate}
                   onDelete={handleDeleteTemplate}
                   onToggleArchive={handleToggleArchive}
@@ -598,6 +610,7 @@ export function AppShell() {
                   viewer={viewer}
                   assignment={myAssignment || null}
                   template={myTemplate}
+                  library={data.library}
                   coach={myCoach}
                   logs={data.logs}
                   onLog={handleLog}

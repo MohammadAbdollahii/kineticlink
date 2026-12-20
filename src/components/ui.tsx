@@ -117,6 +117,7 @@ export function Button({
   disabled,
   className = "",
   title,
+  ariaLabel,
 }: {
   children: React.ReactNode;
   onClick?: () => void;
@@ -125,6 +126,7 @@ export function Button({
   disabled?: boolean;
   className?: string;
   title?: string;
+  ariaLabel?: string;
 }) {
   const styles: Record<string, string> = {
     primary:
@@ -141,6 +143,7 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       title={title}
+      aria-label={ariaLabel}
       className={`px-4 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed ${styles[variant]} ${className}`}
     >
       {children}

@@ -75,3 +75,67 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #d7ff3e;
 }
+
+@keyframes exercise-pose-start {
+  0%, 8%, 36% {
+    opacity: 1;
+  }
+  52%, 82% {
+    opacity: 0.14;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes exercise-pose-end {
+  0%, 36% {
+    opacity: 0.14;
+  }
+  52%, 82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.14;
+  }
+}
+
+@keyframes exercise-motion-flow {
+  to {
+    stroke-dashoffset: -26;
+  }
+}
+
+.exercise-pose-start {
+  animation: exercise-pose-start 2.8s ease-in-out infinite;
+}
+
+.exercise-pose-end {
+  animation: exercise-pose-end 2.8s ease-in-out infinite;
+}
+
+.exercise-motion-path {
+  fill: none;
+  stroke: #d7ff3e;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 5 6;
+  animation: exercise-motion-flow 1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exercise-pose-start,
+  .exercise-pose-end,
+  .exercise-motion-path {
+    animation: none;
+  }
+
+  .exercise-pose-start {
+    opacity: 1;
+  }
+
+  .exercise-pose-end {
+    opacity: 0.35;
+  }
+}
