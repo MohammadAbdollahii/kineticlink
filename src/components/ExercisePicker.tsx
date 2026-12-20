@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { Library, LoaderCircle, Play, Plus, Search, X } from "lucide-react";
 import { Field, inputClass } from "./ui";
 import { exerciseVideoSearchUrl } from "@/lib/exercise-utils";
+import { ExerciseGuide } from "./ExerciseGuide";
 import type { LibraryExercise, NewLibraryExercise } from "@/lib/types";
 
 export function ExercisePicker({
@@ -151,6 +152,14 @@ export function ExercisePicker({
           </a>
         )}
       </div>
+
+      {selectedExercise && (
+        <ExerciseGuide
+          exerciseName={selectedExercise.name}
+          englishName={selectedExercise.englishName}
+          instructions={selectedExercise.instructions}
+        />
+      )}
 
       {open && (
         <div className="rounded-xl border border-[#2B3547] bg-[#10151D] p-3 flex flex-col gap-3">

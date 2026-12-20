@@ -22,16 +22,19 @@ import {
 } from "./ui";
 import type {
   Assignment,
+  LibraryExercise,
   ProgramTemplate,
   User,
   WorkoutLog,
 } from "@/lib/types";
 import { exerciseVideoSearchUrl } from "@/lib/exercise-utils";
+import { ExerciseGuide } from "./ExerciseGuide";
 
 export function AthleteProgram({
   viewer,
   assignment,
   template,
+  library,
   coach,
   logs,
   onLog,
@@ -40,6 +43,7 @@ export function AthleteProgram({
   viewer: User;
   assignment?: Assignment | null;
   template?: ProgramTemplate | null;
+  library: LibraryExercise[];
   coach?: User | null;
   logs: WorkoutLog[];
   onLog: (payload: {
@@ -317,6 +321,8 @@ export function AthleteProgram({
                   </Pill>
                 </div>
               </div>
+
+              <ExerciseGuide exerciseName={ex.name} library={library} />
 
               {/* ست‌ها */}
               <div className="flex flex-col gap-2">
