@@ -16,6 +16,7 @@ import {
   Play,
 } from "lucide-react";
 import { ExercisePicker } from "./ExercisePicker";
+import { ExerciseGuide } from "./ExerciseGuide";
 import {
   Avatar,
   Button,
@@ -505,6 +506,7 @@ export function ProgramLibrary({
                             {e.note}
                           </div>
                         )}
+                        <ExerciseGuide exerciseName={e.name} library={library} />
                         <a
                           href={e.videoUrl || exerciseVideoSearchUrl(e.name)}
                           target="_blank"
@@ -512,7 +514,7 @@ export function ProgramLibrary({
                           className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#D7FF3E] hover:underline"
                         >
                           <Play className="w-3 h-3 fill-current" />
-                          ویدئوی آموزشی
+                          ویدئوی آموزشی در YouTube
                         </a>
                       </div>
                       <div className="text-[11px] font-mono text-[#8C97A8] shrink-0 text-end">

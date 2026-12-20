@@ -618,6 +618,7 @@ export function AppShell() {
                   viewer={viewer}
                   assignment={myAssignment || null}
                   template={myTemplate}
+                  library={data.library}
                   coach={myCoach}
                   logs={data.logs}
                   onLog={handleLog}
