@@ -13,7 +13,9 @@ import {
   Repeat,
   ChevronDown,
   GripVertical,
+  Play,
 } from "lucide-react";
+import { ExercisePicker } from "./ExercisePicker";
 import {
   Avatar,
   Button,
@@ -29,9 +31,11 @@ import type {
   Assignment,
   Connection,
   LibraryExercise,
+  NewLibraryExercise,
   ProgramTemplate,
   User,
 } from "@/lib/types";
+import { exerciseVideoSearchUrl } from "@/lib/exercise-utils";
 
 interface DraftExercise {
   name: string;
@@ -40,6 +44,7 @@ interface DraftExercise {
   restSec: number;
   rpe: number;
   note: string;
+  videoUrl?: string | null;
 }
 interface DraftDay {
   title: string;
@@ -57,6 +62,7 @@ export function ProgramLibrary({
   connections,
   assignments,
   onCreate,
+  onCreateExercise,
   onDuplicate,
   onDelete,
   onToggleArchive,
@@ -77,6 +83,7 @@ export function ProgramLibrary({
     description: string;
     days: DraftDay[];
   }) => Promise<void>;
+  onCreateExercise: (payload: NewLibraryExercise) => Promise<LibraryExercise>;
   onDuplicate: (templateId: number) => Promise<void>;
   onDelete: (templateId: number) => Promise<void>;
   onToggleArchive: (template: ProgramTemplate) => Promise<void>;
@@ -114,6 +121,7 @@ export function ProgramLibrary({
           restSec: 120,
           rpe: 8,
           note: "",
+          videoUrl: library[0]?.videoUrl || null,
         },
       ],
     },
@@ -151,6 +159,7 @@ export function ProgramLibrary({
             restSec: 120,
             rpe: 8,
             note: "",
+            videoUrl: library[0]?.videoUrl || null,
           },
         ],
       },
@@ -496,6 +505,15 @@ export function ProgramLibrary({
                             {e.note}
                           </div>
                         )}
+                        <a
+                          href={e.videoUrl || exerciseVideoSearchUrl(e.name)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#D7FF3E] hover:underline"
+                        >
+                          <Play className="w-3 h-3 fill-current" />
+                          ویدئوی آموزشی
+                        </a>
                       </div>
                       <div className="text-[11px] font-mono text-[#8C97A8] shrink-0 text-end">
                         <div>
@@ -673,12 +691,6 @@ export function ProgramLibrary({
               </Button>
             </div>
 
-            <datalist id="kp-exercise-options">
-              {library.map((l: LibraryExercise) => (
-                <option key={l.id} value={l.name} />
-              ))}
-            </datalist>
-
             <div className="flex flex-col gap-3 max-h-[46vh] overflow-y-auto pe-1">
               {days.map((day, dIdx) => (
                 <div
@@ -715,16 +727,17 @@ export function ProgramLibrary({
                         className="bg-[#141922] border border-[#212937] rounded-xl p-3 flex flex-col gap-2"
                       >
                         <div className="flex items-center gap-2">
-                          <input
-                            list="kp-exercise-options"
+                          <ExercisePicker
                             value={ex.name}
-                            onChange={(e) =>
+                            exercises={library}
+                            coachId={viewer.id}
+                            onChange={(name, exercise) =>
                               updateExercise(dIdx, eIdx, {
-                                name: e.target.value,
+                                name,
+                                videoUrl: exercise?.videoUrl || null,
                               })
                             }
-                            placeholder="نام حرکت"
-                            className="flex-1 bg-[#0E131B] border border-[#262F40] rounded-lg px-3 py-2 text-xs text-white placeholder:text-[#5B6577] focus:border-[#D7FF3E] focus:outline-none"
+                            onCreateExercise={onCreateExercise}
                           />
                           <button
                             type="button"

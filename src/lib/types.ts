@@ -31,6 +31,7 @@ export interface TemplateExercise {
   restSec: number;
   rpe: number;
   note: string | null;
+  videoUrl: string | null;
 }
 
 export interface TemplateDay {
@@ -137,8 +138,22 @@ export interface WorkoutLog {
 export interface LibraryExercise {
   id: number;
   name: string;
+  englishName: string | null;
   muscle: string;
   equipment: string;
+  videoUrl: string | null;
+  instructions: string | null;
+  coachId: number | null;
+  createdAt: string | null;
+}
+
+export interface NewLibraryExercise {
+  name: string;
+  englishName?: string;
+  muscle: string;
+  equipment: string;
+  videoUrl?: string;
+  instructions?: string;
 }
 
 export interface WorkspaceData {

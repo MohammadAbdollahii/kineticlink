@@ -1,7 +1,58 @@
 
 import { pool } from "./index";
+import { DEFAULT_EXERCISES } from "./exercise-catalog";
+import { exerciseVideoSearchUrl } from "@/lib/exercise-utils";
 
 let schemaPromise: Promise<void> | null = null;
+
+async function seedDefaultExercises(): Promise<void> {
+  const params: string[] = [];
+  const rows = DEFAULT_EXERCISES.map((exercise, index) => {
+    const offset = index * 6;
+    params.push(
+      exercise.name,
+      exercise.englishName,
+      exercise.muscle,
+      exercise.equipment,
+      exerciseVideoSearchUrl(exercise.name, exercise.englishName),
+      exercise.instructions
+    );
+    return `($${offset + 1}, $${offset + 2}, $${offset + 3}, $${offset + 4}, $${offset + 5}, $${offset + 6})`;
+  });
+  const catalogCte = `WITH catalog(name, english_name, muscle, equipment, video_url, instructions) AS (VALUES ${rows.join(", ")})`;
+
+  // Enrich the original starter rows without overwriting coach-supplied data.
+  await pool.query(
+    `${catalogCte}
+      UPDATE kp_exercise_library AS existing
+      SET english_name = COALESCE(NULLIF(existing.english_name, ''), catalog.english_name),
+          video_url = COALESCE(NULLIF(existing.video_url, ''), catalog.video_url),
+          instructions = COALESCE(NULLIF(existing.instructions, ''), catalog.instructions)
+      FROM catalog
+      WHERE existing.coach_id IS NULL
+        AND lower(existing.name) = lower(catalog.name);`,
+    params
+  );
+
+  // Add the rest of the shared library idempotently. Coach-owned exercises are
+  // kept separate even when they happen to have the same name.
+  await pool.query(
+    `${catalogCte}
+      INSERT INTO kp_exercise_library
+        (name, english_name, muscle, equipment, video_url, instructions, coach_id)
+      SELECT catalog.name, catalog.english_name, catalog.muscle, catalog.equipment,
+             catalog.video_url, catalog.instructions, NULL
+      FROM catalog
+      WHERE NOT EXISTS (
+        SELECT 1
+        FROM kp_exercise_library AS existing
+        WHERE existing.coach_id IS NULL
+          AND lower(existing.name) = lower(catalog.name)
+      )
+      ON CONFLICT (lower(name)) WHERE coach_id IS NULL DO NOTHING;`,
+    params
+  );
+}
 
 export async function ensureSchema(): Promise<void> {
   if (!schemaPromise) {
@@ -63,8 +114,12 @@ export async function ensureSchema(): Promise<void> {
           reps TEXT NOT NULL DEFAULT '10-12',
           rest_sec INTEGER NOT NULL DEFAULT 90,
           rpe REAL NOT NULL DEFAULT 8,
-          note TEXT
+          note TEXT,
+          video_url TEXT
         );
+
+        ALTER TABLE kp_template_exercises
+          ADD COLUMN IF NOT EXISTS video_url TEXT;
 
         CREATE TABLE IF NOT EXISTS kp_assignments (
           id SERIAL PRIMARY KEY,
@@ -136,11 +191,33 @@ export async function ensureSchema(): Promise<void> {
         CREATE TABLE IF NOT EXISTS kp_exercise_library (
           id SERIAL PRIMARY KEY,
           name TEXT NOT NULL,
+          english_name TEXT,
           muscle TEXT NOT NULL,
-          equipment TEXT NOT NULL
+          equipment TEXT NOT NULL,
+          video_url TEXT,
+          instructions TEXT,
+          coach_id INTEGER,
+          created_at TIMESTAMP DEFAULT NOW()
         );
+
+        ALTER TABLE kp_exercise_library
+          ADD COLUMN IF NOT EXISTS english_name TEXT;
+        ALTER TABLE kp_exercise_library
+          ADD COLUMN IF NOT EXISTS video_url TEXT;
+        ALTER TABLE kp_exercise_library
+          ADD COLUMN IF NOT EXISTS instructions TEXT;
+        ALTER TABLE kp_exercise_library
+          ADD COLUMN IF NOT EXISTS coach_id INTEGER;
+        ALTER TABLE kp_exercise_library
+          ADD COLUMN IF NOT EXISTS created_at TIMESTAMP DEFAULT NOW();
+
+        CREATE UNIQUE INDEX IF NOT EXISTS kp_exercise_library_shared_name_unique
+          ON kp_exercise_library (LOWER(name))
+          WHERE coach_id IS NULL;
       `)
-      .then(() => undefined)
+      .then(async () => {
+        await seedDefaultExercises();
+      })
       .catch((error) => {
         schemaPromise = null;
         throw error;
