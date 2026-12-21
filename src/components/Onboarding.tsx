@@ -8,6 +8,8 @@ import {
   ClipboardList,
   UserPlus,
   LogIn,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import { Button, Field, inputClass } from "./ui";
 import type { Role } from "@/lib/types";
@@ -50,8 +52,12 @@ export function Onboarding({ onLogin, onRegister }: {
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [loginHandle, setLoginHandle] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [phone, setPhone] = useState("");
   const [specialty, setSpecialty] = useState("");
   const [gymName, setGymName] = useState("");
@@ -89,6 +95,10 @@ export function Onboarding({ onLogin, onRegister }: {
     }
     if (password.length < 8 || password.length > 128) {
       setError("رمز عبور باید بین ۸ تا ۱۲۸ نویسه باشد.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("رمز عبور و تکرار آن یکسان نیستند.");
       return;
     }
     setBusy(true);
@@ -272,22 +282,21 @@ export function Onboarding({ onLogin, onRegister }: {
                   onChange={(e) => setLoginHandle(e.target.value)}
                   placeholder="نام کاربری حساب"
                   autoComplete="username"
-                  dir="ltr"
+                  dir="rtl"
                   className={`${inputClass} font-mono text-right`}
                 />
               </Field>
 
-              <Field label="رمز عبور">
-                <input
-                  type="password"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="رمز عبور حساب"
-                  autoComplete="current-password"
-                  dir="ltr"
-                  className={`${inputClass} font-mono text-left`}
-                />
-              </Field>
+              <PasswordInputField
+                id="login-password"
+                label="رمز عبور"
+                value={loginPassword}
+                onChange={setLoginPassword}
+                visible={showLoginPassword}
+                onToggle={() => setShowLoginPassword((visible) => !visible)}
+                placeholder="رمز عبور حساب"
+                autoComplete="current-password"
+              />
 
               <Button
                 type="submit"
@@ -332,17 +341,29 @@ export function Onboarding({ onLogin, onRegister }: {
                 </Field>
               </div>
 
-              <Field label="رمز عبور">
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="حداقل ۸ نویسه"
-                  autoComplete="new-password"
-                  dir="ltr"
-                  className={`${inputClass} font-mono text-left`}
-                />
-              </Field>
+              <PasswordInputField
+                id="register-password"
+                label="رمز عبور"
+                value={password}
+                onChange={setPassword}
+                visible={showPassword}
+                onToggle={() => setShowPassword((visible) => !visible)}
+                placeholder="حداقل ۸ نویسه"
+                autoComplete="new-password"
+              />
+
+              <PasswordInputField
+                id="confirm-password"
+                label="تأیید رمز عبور"
+                value={confirmPassword}
+                onChange={setConfirmPassword}
+                visible={showConfirmPassword}
+                onToggle={() =>
+                  setShowConfirmPassword((visible) => !visible)
+                }
+                placeholder="رمز عبور را دوباره وارد کن"
+                autoComplete="new-password"
+              />
 
               {role === "coach" ? (
                 <>
@@ -390,6 +411,63 @@ export function Onboarding({ onLogin, onRegister }: {
             </form>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+function PasswordInputField({
+  id,
+  label,
+  value,
+  onChange,
+  visible,
+  onToggle,
+  placeholder,
+  autoComplete,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  visible: boolean;
+  onToggle: () => void;
+  placeholder: string;
+  autoComplete: "current-password" | "new-password";
+}) {
+  const visibilityLabel = visible ? "مخفی کردن رمز عبور" : "نمایش رمز عبور";
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[11px] font-bold text-[#8C97A8]">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          dir="rtl"
+          className={`${inputClass} pe-11 font-mono text-right`}
+        />
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={visibilityLabel}
+          aria-controls={id}
+          aria-pressed={visible}
+          title={visibilityLabel}
+          className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-[#8C97A8] transition hover:text-[#D7FF3E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D7FF3E] rounded-md"
+        >
+          {visible ? (
+            <EyeOff className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <Eye className="w-4 h-4" aria-hidden="true" />
+          )}
+        </button>
       </div>
     </div>
   );
