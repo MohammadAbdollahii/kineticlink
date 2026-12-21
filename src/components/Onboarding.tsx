@@ -6,11 +6,10 @@ import {
   MessageSquare,
   Library,
   ClipboardList,
-  ArrowLeft,
   UserPlus,
   LogIn,
 } from "lucide-react";
-import { Avatar, Button, Field, Pill, inputClass } from "./ui";
+import { Button, Field, inputClass } from "./ui";
 import type { Role, User } from "@/lib/types";
 
 const HERO_IMAGE =
@@ -54,13 +53,12 @@ export function Onboarding({
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
+  const [loginHandle, setLoginHandle] = useState("");
   const [phone, setPhone] = useState("");
   const [specialty, setSpecialty] = useState("");
   const [gymName, setGymName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  const candidates = users.filter((u) => u.role === role);
 
   const submitLogin = (user: User) => {
     if (user.role !== role) {
@@ -76,6 +74,26 @@ export function Onboarding({
     if (!onLogin(user, role)) {
       setError("نوع حساب با نقش انتخاب‌شده مطابقت ندارد.");
     }
+  };
+
+  const submitLoginByHandle = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const normalizedHandle = loginHandle.trim().toLowerCase();
+    if (!normalizedHandle) {
+      setError("نام کاربری را وارد کن.");
+      return;
+    }
+
+    const user = users.find(
+      (candidate) =>
+        candidate.role === role &&
+        candidate.handle.toLowerCase() === normalizedHandle
+    );
+    if (!user) {
+      setError("حسابی با این نام کاربری پیدا نشد. نقش انتخاب‌شده را هم بررسی کن.");
+      return;
+    }
+    submitLogin(user);
   };
 
   const submitRegister = async (e: React.FormEvent) => {
@@ -251,47 +269,39 @@ export function Onboarding({
           )}
 
           {mode === "login" ? (
-            <div className="flex flex-col gap-3">
+            <form
+              onSubmit={submitLoginByHandle}
+              className="flex flex-col gap-4"
+            >
               <div className="text-xs font-bold text-[#8C97A8]">
-                {role === "coach" ? "مربیان" : "ورزشکاران"} نمونه — با یک
-                کلیک وارد شو:
+                ورود {role === "coach" ? "مربی" : "ورزشکار"} با نام کاربری حساب
               </div>
 
-              <div className="flex flex-col gap-2">
-                {candidates.length === 0 ? (
-                  <div className="rounded-2xl border border-[#212937] bg-[#141922] px-4 py-5 text-center text-xs text-[#8C97A8]">
-                    حسابی برای این نقش پیدا نشد. برای ساخت حساب جدید، تب ثبت‌نام را انتخاب کن.
-                  </div>
-                ) : (
-                  candidates.map((u) => (
-                    <button
-                      key={u.id}
-                      type="button"
-                      onClick={() => submitLogin(u)}
-                      className="flex items-center gap-3 bg-[#141922] hover:bg-[#1B2230] border border-[#212937] hover:border-[#D7FF3E]/50 rounded-2xl p-3.5 text-start transition group"
-                    >
-                      <Avatar name={u.name} color={u.avatarColor} />
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-extrabold text-white truncate">
-                          {u.name}
-                        </div>
-                        <div className="text-[11px] text-[#8C97A8] truncate">
-                          {u.specialty || `@${u.handle}`}
-                        </div>
-                      </div>
-                      <ArrowLeft className="w-4 h-4 text-[#5B6577] group-hover:text-[#D7FF3E] transition shrink-0" />
-                    </button>
-                  ))
-                )}
-              </div>
+              <Field label="نام کاربری">
+                <input
+                  value={loginHandle}
+                  onChange={(e) => setLoginHandle(e.target.value)}
+                  placeholder="نام کاربری حساب"
+                  autoComplete="username"
+                  dir="ltr"
+                  className={`${inputClass} font-mono text-left`}
+                />
+              </Field>
 
-              <div className="flex items-center gap-2 pt-1">
-                <Pill tone="volt">بدون رمز عبور</Pill>
-                <span className="text-[11px] text-[#6B7688]">
-                  نسخه نمایشی — حساب واقعی در دیتابیس ساخته می‌شود
-                </span>
-              </div>
-            </div>
+              <Button
+                type="submit"
+                disabled={!loginHandle.trim()}
+                className="w-full"
+              >
+                <LogIn className="w-4 h-4" />
+                ورود
+              </Button>
+
+              <p className="text-[11px] leading-relaxed text-[#6B7688]">
+                حساب‌های نمونه با ورود یک‌کلیکی نمایش داده نمی‌شوند. ورود این نسخه
+                فقط با نام کاربری است و هنوز رمز عبور ندارد؛ برای تست اپ استفاده کن.
+              </p>
+            </form>
           ) : (
             <form onSubmit={submitRegister} className="flex flex-col gap-4">
               <Field label="نام و نام خانوادگی">
