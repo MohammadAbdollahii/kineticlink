@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import {
   Dumbbell,
   MessageSquare,
@@ -135,9 +136,15 @@ export function Onboarding({ onLogin, onRegister }: {
 
         <div className="relative h-full flex flex-col justify-between p-8 lg:p-12">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#D7FF3E] flex items-center justify-center text-[#0B0E14]">
-              <Dumbbell className="w-6 h-6 stroke-[2.5]" />
-            </div>
+            <Image
+              src="/kineticlink-logo.svg"
+              alt="لوگوی کینتیک‌لینک"
+              width={44}
+              height={44}
+              priority
+              unoptimized
+              className="w-11 h-11 shrink-0"
+            />
             <div>
               <div className="text-lg font-extrabold tracking-tight">
                 کینتیک<span className="text-[#D7FF3E]">لینک</span>

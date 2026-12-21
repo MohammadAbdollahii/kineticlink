@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import {
   Dumbbell,
   MessageSquare,
@@ -424,13 +425,15 @@ export function AppShell() {
       <header className="sticky top-0 z-40 bg-[#0B0E14]/90 backdrop-blur-xl border-b border-[#1B2230]">
         <div className="max-w-7xl mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div
-              role="img"
-              aria-label="لوگوی کینتیک‌لینک"
-              className="w-10 h-10 rounded-2xl bg-[#D7FF3E] flex items-center justify-center text-[#0B0E14]"
-            >
-              <Dumbbell className="w-5 h-5 stroke-[2.5]" />
-            </div>
+            <Image
+              src="/kineticlink-logo.svg"
+              alt="لوگوی کینتیک‌لینک"
+              width={40}
+              height={40}
+              priority
+              unoptimized
+              className="w-10 h-10 shrink-0"
+            />
             <div>
               <div className="text-sm font-extrabold tracking-tight">
                 کینتیک<span className="text-[#D7FF3E]">لینک</span>
