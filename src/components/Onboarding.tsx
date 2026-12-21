@@ -10,7 +10,7 @@ import {
   LogIn,
 } from "lucide-react";
 import { Button, Field, inputClass } from "./ui";
-import type { Role, User } from "@/lib/types";
+import type { Role } from "@/lib/types";
 
 const HERO_IMAGE =
   "https://images.pexels.com/photos/3912944/pexels-photo-3912944.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=1200&w=800";
@@ -33,16 +33,12 @@ const FEATURES = [
   },
 ];
 
-export function Onboarding({
-  users,
-  onLogin,
-  onRegister,
-}: {
-  users: User[];
-  onLogin: (user: User, selectedRole: Role) => boolean;
+export function Onboarding({ onLogin, onRegister }: {
+  onLogin: (payload: { handle: string; password: string; role: Role }) => Promise<void>;
   onRegister: (payload: {
     name: string;
     handle: string;
+    password: string;
     role: Role;
     phone: string;
     specialty: string;
@@ -53,47 +49,35 @@ export function Onboarding({
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
+  const [password, setPassword] = useState("");
   const [loginHandle, setLoginHandle] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [specialty, setSpecialty] = useState("");
   const [gymName, setGymName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const submitLogin = (user: User) => {
-    if (user.role !== role) {
-      setError(
-        user.role === "coach"
-          ? "این حساب مربی است؛ برای ورود تب مربی را انتخاب کن."
-          : "این حساب ورزشکار است؛ برای ورود تب ورزشکار را انتخاب کن."
-      );
-      return;
-    }
-
-    setError("");
-    if (!onLogin(user, role)) {
-      setError("نوع حساب با نقش انتخاب‌شده مطابقت ندارد.");
-    }
-  };
-
-  const submitLoginByHandle = (e: React.FormEvent<HTMLFormElement>) => {
+  const submitLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const normalizedHandle = loginHandle.trim().toLowerCase();
-    if (!normalizedHandle) {
-      setError("نام کاربری را وارد کن.");
+    setError("");
+    if (!loginHandle.trim() || !loginPassword) {
+      setError("نام کاربری و رمز عبور را وارد کن.");
       return;
     }
 
-    const user = users.find(
-      (candidate) =>
-        candidate.role === role &&
-        candidate.handle.toLowerCase() === normalizedHandle
-    );
-    if (!user) {
-      setError("حسابی با این نام کاربری پیدا نشد. نقش انتخاب‌شده را هم بررسی کن.");
-      return;
+    setBusy(true);
+    try {
+      await onLogin({
+        handle: loginHandle.trim(),
+        password: loginPassword,
+        role,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "ورود ناموفق بود.");
+    } finally {
+      setBusy(false);
     }
-    submitLogin(user);
   };
 
   const submitRegister = async (e: React.FormEvent) => {
@@ -103,11 +87,16 @@ export function Onboarding({
       setError("نام و نام کاربری الزامی است.");
       return;
     }
+    if (password.length < 8 || password.length > 128) {
+      setError("رمز عبور باید بین ۸ تا ۱۲۸ نویسه باشد.");
+      return;
+    }
     setBusy(true);
     try {
       await onRegister({
         name: name.trim(),
         handle: handle.trim(),
+        password,
         role,
         phone,
         specialty,
@@ -270,11 +259,11 @@ export function Onboarding({
 
           {mode === "login" ? (
             <form
-              onSubmit={submitLoginByHandle}
+              onSubmit={submitLogin}
               className="flex flex-col gap-4"
             >
               <div className="text-xs font-bold text-[#8C97A8]">
-                ورود {role === "coach" ? "مربی" : "ورزشکار"} با نام کاربری حساب
+                ورود {role === "coach" ? "مربی" : "ورزشکار"} با نام کاربری و رمز عبور
               </div>
 
               <Field label="نام کاربری">
@@ -284,13 +273,25 @@ export function Onboarding({
                   placeholder="نام کاربری حساب"
                   autoComplete="username"
                   dir="ltr"
+                  className={`${inputClass} font-mono text-right`}
+                />
+              </Field>
+
+              <Field label="رمز عبور">
+                <input
+                  type="password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="رمز عبور حساب"
+                  autoComplete="current-password"
+                  dir="ltr"
                   className={`${inputClass} font-mono text-left`}
                 />
               </Field>
 
               <Button
                 type="submit"
-                disabled={!loginHandle.trim()}
+                disabled={busy || !loginHandle.trim() || !loginPassword}
                 className="w-full"
               >
                 <LogIn className="w-4 h-4" />
@@ -298,8 +299,7 @@ export function Onboarding({
               </Button>
 
               <p className="text-[11px] leading-relaxed text-[#6B7688]">
-                حساب‌های نمونه با ورود یک‌کلیکی نمایش داده نمی‌شوند. ورود این نسخه
-                فقط با نام کاربری است و هنوز رمز عبور ندارد؛ برای تست اپ استفاده کن.
+                ورود با نام کاربری و رمز عبوری انجام می‌شود که هنگام ساخت حساب انتخاب کرده‌ای.
               </p>
             </form>
           ) : (
@@ -331,6 +331,18 @@ export function Onboarding({
                   />
                 </Field>
               </div>
+
+              <Field label="رمز عبور">
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="حداقل ۸ نویسه"
+                  autoComplete="new-password"
+                  dir="ltr"
+                  className={`${inputClass} font-mono text-left`}
+                />
+              </Field>
 
               {role === "coach" ? (
                 <>

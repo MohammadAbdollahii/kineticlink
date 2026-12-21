@@ -63,6 +63,7 @@ export async function ensureSchema(): Promise<void> {
           role TEXT NOT NULL,
           name TEXT NOT NULL,
           handle TEXT NOT NULL,
+          password_hash TEXT,
           avatar_color TEXT NOT NULL DEFAULT '#D7FF3E',
           phone TEXT,
           gym_name TEXT,
@@ -70,6 +71,9 @@ export async function ensureSchema(): Promise<void> {
           bio TEXT,
           created_at TIMESTAMP DEFAULT NOW()
         );
+
+        ALTER TABLE kp_users
+          ADD COLUMN IF NOT EXISTS password_hash TEXT;
 
         CREATE UNIQUE INDEX IF NOT EXISTS kp_users_handle_unique
           ON kp_users (LOWER(handle));

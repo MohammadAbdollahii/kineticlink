@@ -102,6 +102,17 @@ export function AppShell() {
     return true;
   };
 
+  const handleAuthenticate = async (payload: {
+    handle: string;
+    password: string;
+    role: Role;
+  }) => {
+    const result = await api<{ user: User }>("/api/auth/login", "POST", payload);
+    if (!handleLogin(result.user, payload.role)) {
+      throw new Error("نوع حساب با نقش انتخاب‌شده مطابقت ندارد.");
+    }
+  };
+
   const handleLogout = () => {
     window.localStorage.removeItem(STORAGE_KEY);
     setCurrentUserId(null);
@@ -110,6 +121,7 @@ export function AppShell() {
   const handleRegister = async (payload: {
     name: string;
     handle: string;
+    password: string;
     role: Role;
     phone: string;
     specialty: string;
@@ -314,11 +326,7 @@ export function AppShell() {
 
   if (!viewer) {
     return (
-      <Onboarding
-        users={data.users}
-        onLogin={handleLogin}
-        onRegister={handleRegister}
-      />
+      <Onboarding onLogin={handleAuthenticate} onRegister={handleRegister} />
     );
   }
 
@@ -416,7 +424,11 @@ export function AppShell() {
       <header className="sticky top-0 z-40 bg-[#0B0E14]/90 backdrop-blur-xl border-b border-[#1B2230]">
         <div className="max-w-7xl mx-auto px-4 lg:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#D7FF3E] flex items-center justify-center text-[#0B0E14]">
+            <div
+              role="img"
+              aria-label="لوگوی کینتیک‌لینک"
+              className="w-10 h-10 rounded-2xl bg-[#D7FF3E] flex items-center justify-center text-[#0B0E14]"
+            >
               <Dumbbell className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
@@ -439,7 +451,10 @@ export function AppShell() {
                 <div className="text-xs font-extrabold leading-tight">
                   {viewer.name}
                 </div>
-                <div className="text-[10px] text-[#6B7688] font-mono">
+                <div
+                  dir="ltr"
+                  className="text-[10px] text-[#6B7688] font-mono text-left"
+                >
                   @{viewer.handle}
                 </div>
               </div>

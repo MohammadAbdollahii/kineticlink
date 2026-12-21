@@ -16,6 +16,7 @@ export const users = pgTable("kp_users", {
   role: text("role").notNull(), // "coach" | "athlete"
   name: text("name").notNull(),
   handle: text("handle").notNull(), // نام کاربری ساده برای ورود
+  passwordHash: text("password_hash"),
   avatarColor: text("avatar_color").notNull().default("#D7FF3E"),
   phone: text("phone"),
   gymName: text("gym_name"),
