@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Dumbbell,
   ClipboardList,
+  Check,
   CheckCheck,
   Sparkles,
   Inbox,
@@ -735,12 +736,46 @@ export function ChatWorkspace({
                           </p>
 
                           <div
-                            className={`flex items-center gap-1 mt-1.5 text-[10px] ${
+                            className={`flex items-center gap-1.5 mt-1.5 text-[10px] ${
                               mine ? "text-[#0B0E14]/55" : "text-[#6B7688]"
                             }`}
                           >
                             <span>{clockTime(m.createdAt)}</span>
-                            {mine && m.isRead && <CheckCheck className="w-3 h-3" />}
+                            {mine && (
+                              <span
+                                role="img"
+                                aria-label={
+                                  m.isRead
+                                    ? "پیام خوانده شده"
+                                    : "پیام ارسال شده اما هنوز خوانده نشده"
+                                }
+                                title={
+                                  m.isRead
+                                    ? "پیام خوانده شده"
+                                    : "پیام هنوز خوانده نشده"
+                                }
+                                className={`inline-flex items-center gap-0.5 whitespace-nowrap ${
+                                  m.isRead
+                                    ? "font-extrabold text-[#0B0E14]"
+                                    : "font-semibold text-[#0B0E14]/60"
+                                }`}
+                              >
+                                {m.isRead ? (
+                                  <CheckCheck
+                                    className="w-3 h-3"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Check
+                                    className="w-3 h-3"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span aria-hidden="true">
+                                  {m.isRead ? "خوانده شد" : "خوانده نشده"}
+                                </span>
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
