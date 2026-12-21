@@ -13,7 +13,12 @@ import {
   Repeat,
   ChevronDown,
   GripVertical,
+  Play,
+  Pencil,
+  Save,
 } from "lucide-react";
+import { ExercisePicker } from "./ExercisePicker";
+import { ExerciseGuide } from "./ExerciseGuide";
 import {
   Avatar,
   Button,
@@ -29,22 +34,17 @@ import type {
   Assignment,
   Connection,
   LibraryExercise,
+  NewLibraryExercise,
   ProgramTemplate,
+  ProgramTemplateDraft,
+  ProgramTemplateDraftDay,
+  ProgramTemplateDraftExercise,
   User,
 } from "@/lib/types";
+import { exerciseVideoSearchUrl } from "@/lib/exercise-utils";
 
-interface DraftExercise {
-  name: string;
-  sets: number;
-  reps: string;
-  restSec: number;
-  rpe: number;
-  note: string;
-}
-interface DraftDay {
-  title: string;
-  exercises: DraftExercise[];
-}
+type DraftExercise = ProgramTemplateDraftExercise;
+type DraftDay = ProgramTemplateDraftDay;
 
 const GOALS = ["عضله‌سازی", "افزایش قدرت", "کاهش وزن", "تناسب اندام عمومی", "آمادگی مسابقه"];
 const LEVELS = ["مبتدی", "متوسط", "پیشرفته"];
@@ -57,6 +57,8 @@ export function ProgramLibrary({
   connections,
   assignments,
   onCreate,
+  onUpdate,
+  onCreateExercise,
   onDuplicate,
   onDelete,
   onToggleArchive,
@@ -68,15 +70,9 @@ export function ProgramLibrary({
   users: User[];
   connections: Connection[];
   assignments: Assignment[];
-  onCreate: (payload: {
-    title: string;
-    goal: string;
-    weeks: number;
-    daysPerWeek: number;
-    level: string;
-    description: string;
-    days: DraftDay[];
-  }) => Promise<void>;
+  onCreate: (payload: ProgramTemplateDraft) => Promise<void>;
+  onUpdate: (templateId: number, payload: ProgramTemplateDraft) => Promise<void>;
+  onCreateExercise: (payload: NewLibraryExercise) => Promise<LibraryExercise>;
   onDuplicate: (templateId: number) => Promise<void>;
   onDelete: (templateId: number) => Promise<void>;
   onToggleArchive: (template: ProgramTemplate) => Promise<void>;
@@ -95,8 +91,9 @@ export function ProgramLibrary({
   const [assignMessage, setAssignMessage] = useState("");
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [editingTemplateId, setEditingTemplateId] = useState<number | null>(null);
 
-  // فرم ساخت برنامه
+  // فرم ساخت یا ویرایش برنامه
   const [title, setTitle] = useState("");
   const [goal, setGoal] = useState(GOALS[0]);
   const [weeks, setWeeks] = useState(8);
@@ -114,6 +111,7 @@ export function ProgramLibrary({
           restSec: 120,
           rpe: 8,
           note: "",
+          videoUrl: library[0]?.videoUrl || null,
         },
       ],
     },
@@ -151,10 +149,38 @@ export function ProgramLibrary({
             restSec: 120,
             rpe: 8,
             note: "",
+            videoUrl: library[0]?.videoUrl || null,
           },
         ],
       },
     ]);
+  };
+
+  const openBuilderForEdit = (template: ProgramTemplate) => {
+    setEditingTemplateId(template.id);
+    setTitle(template.title);
+    setGoal(template.goal);
+    setWeeks(template.weeks);
+    setDaysPerWeek(template.daysPerWeek);
+    setLevel(template.level);
+    setDescription(template.description || "");
+    setDays(
+      [...template.days]
+        .sort((a, b) => a.dayNumber - b.dayNumber)
+        .map((day) => ({
+          title: day.title,
+          exercises: day.exercises.map((exercise) => ({
+            name: exercise.name,
+            sets: exercise.sets,
+            reps: exercise.reps,
+            restSec: exercise.restSec,
+            rpe: exercise.rpe,
+            note: exercise.note || "",
+            videoUrl: exercise.videoUrl,
+          })),
+        }))
+    );
+    setBuilderOpen(true);
   };
 
   const updateDay = (idx: number, patch: Partial<DraftDay>) =>
@@ -178,26 +204,37 @@ export function ProgramLibrary({
       )
     );
 
-  const handleCreate = async () => {
+  const handleSaveBuilder = async () => {
     if (!title.trim()) return;
     setBusy(true);
     try {
-      await onCreate({
+      const payload: ProgramTemplateDraft = {
         title: title.trim(),
         goal,
         weeks,
         daysPerWeek,
         level,
         description: description.trim(),
-        days: days.map((d) => ({
-          title: d.title.trim() || "روز تمرینی",
-          exercises: d.exercises.filter((e) => e.name.trim() !== ""),
+        days: days.map((day) => ({
+          title: day.title.trim() || "روز تمرینی",
+          exercises: day.exercises
+            .filter((exercise) => exercise.name.trim() !== "")
+            .map((exercise) => ({ ...exercise, name: exercise.name.trim() })),
         })),
-      });
-      setBusy(false);
+      };
+
+      if (editingTemplateId !== null) {
+        await onUpdate(editingTemplateId, payload);
+      } else {
+        await onCreate(payload);
+      }
+
       setBuilderOpen(false);
+      setEditingTemplateId(null);
       resetBuilder();
     } catch {
+      // Keep the editor open so the coach can retry after a failed save.
+    } finally {
       setBusy(false);
     }
   };
@@ -233,6 +270,7 @@ export function ProgramLibrary({
         action={
           <Button
             onClick={() => {
+              setEditingTemplateId(null);
               resetBuilder();
               setBuilderOpen(true);
             }}
@@ -259,7 +297,7 @@ export function ProgramLibrary({
             return (
               <Panel
                 key={tpl.id}
-                className="p-5 flex flex-col gap-4 hover:border-[#2E3A4E] transition"
+                className="min-w-0 p-5 flex flex-col gap-4 hover:border-[#2E3A4E] transition"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5 mb-2">
@@ -375,46 +413,61 @@ export function ProgramLibrary({
                   </div>
                 )}
 
-                <div className="flex items-center gap-2 pt-1">
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1">
                   <Button
-                    className="flex-1 !py-2"
+                    className="w-full min-w-0 !px-2 !py-2"
                     onClick={() => {
                       setAssignTemplate(tpl);
                       setAssignAthleteId(myAthletes[0]?.id || 0);
                     }}
+                    title="ارسال برنامه به ورزشکار"
+                    ariaLabel="ارسال برنامه به ورزشکار"
+                    disabled={myAthletes.length === 0}
                   >
                     <Send className="w-3.5 h-3.5" />
-                    دادن به ورزشکار
                   </Button>
                   <Button
                     variant="outline"
-                    className="!py-2 !px-3"
+                    className="w-full min-w-0 !px-2 !py-2"
+                    onClick={() => openBuilderForEdit(tpl)}
+                    title="ویرایش برنامه"
+                    ariaLabel="ویرایش برنامه"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className="w-full min-w-0 !px-2 !py-2"
                     onClick={() => onDuplicate(tpl.id)}
                     title="کپی برای استفاده مجدد"
+                    ariaLabel="کپی برای استفاده مجدد"
                   >
                     <Copy className="w-3.5 h-3.5" />
                   </Button>
                   <Button
                     variant="outline"
-                    className="!py-2 !px-3"
+                    className="w-full min-w-0 !px-2 !py-2"
                     onClick={() => setPreview(tpl)}
                     title="پیش‌نمایش کامل"
+                    ariaLabel="پیش‌نمایش کامل"
                   >
                     <Eye className="w-3.5 h-3.5" />
                   </Button>
                   <Button
                     variant="outline"
-                    className="!py-2 !px-3"
+                    className="w-full min-w-0 !px-2 !py-2"
                     onClick={() => onToggleArchive(tpl)}
                     title="آرشیو"
+                    ariaLabel="آرشیو"
                   >
                     <Archive className="w-3.5 h-3.5" />
                   </Button>
                   <Button
                     variant="danger"
-                    className="!py-2 !px-3"
+                    className="w-full min-w-0 !px-2 !py-2"
                     onClick={() => onDelete(tpl.id)}
                     title="حذف"
+                    ariaLabel="حذف"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </Button>
@@ -496,6 +549,16 @@ export function ProgramLibrary({
                             {e.note}
                           </div>
                         )}
+                        <ExerciseGuide exerciseName={e.name} library={library} />
+                        <a
+                          href={e.videoUrl || exerciseVideoSearchUrl(e.name)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#D7FF3E] hover:underline"
+                        >
+                          <Play className="w-3 h-3 fill-current" />
+                          ویدئوی آموزشی در YouTube
+                        </a>
                       </div>
                       <div className="text-[11px] font-mono text-[#8C97A8] shrink-0 text-end">
                         <div>
@@ -559,12 +622,23 @@ export function ProgramLibrary({
         </div>
       </Modal>
 
-      {/* مودال ساخت برنامه */}
+      {/* مودال ساخت یا ویرایش برنامه */}
       <Modal
         open={builderOpen}
-        onClose={() => setBuilderOpen(false)}
-        title="ساخت برنامه تمرینی جدید"
-        subtitle="در پروفایل مربی ذخیره می‌شود و بارها قابل استفاده است"
+        onClose={() => {
+          setBuilderOpen(false);
+          setEditingTemplateId(null);
+        }}
+        title={
+          editingTemplateId === null
+            ? "ساخت برنامه تمرینی جدید"
+            : "ویرایش برنامه تمرینی"
+        }
+        subtitle={
+          editingTemplateId === null
+            ? "در پروفایل مربی ذخیره می‌شود و بارها قابل استفاده است"
+            : "عنوان، مشخصات، روزها و حرکات برنامه را تغییر بده"
+        }
         wide
         topAligned
       >
@@ -673,12 +747,6 @@ export function ProgramLibrary({
               </Button>
             </div>
 
-            <datalist id="kp-exercise-options">
-              {library.map((l: LibraryExercise) => (
-                <option key={l.id} value={l.name} />
-              ))}
-            </datalist>
-
             <div className="flex flex-col gap-3 max-h-[46vh] overflow-y-auto pe-1">
               {days.map((day, dIdx) => (
                 <div
@@ -715,16 +783,17 @@ export function ProgramLibrary({
                         className="bg-[#141922] border border-[#212937] rounded-xl p-3 flex flex-col gap-2"
                       >
                         <div className="flex items-center gap-2">
-                          <input
-                            list="kp-exercise-options"
+                          <ExercisePicker
                             value={ex.name}
-                            onChange={(e) =>
+                            exercises={library}
+                            coachId={viewer.id}
+                            onChange={(name, exercise) =>
                               updateExercise(dIdx, eIdx, {
-                                name: e.target.value,
+                                name,
+                                videoUrl: exercise?.videoUrl || null,
                               })
                             }
-                            placeholder="نام حرکت"
-                            className="flex-1 bg-[#0E131B] border border-[#262F40] rounded-lg px-3 py-2 text-xs text-white placeholder:text-[#5B6577] focus:border-[#D7FF3E] focus:outline-none"
+                            onCreateExercise={onCreateExercise}
                           />
                           <button
                             type="button"
@@ -834,17 +903,26 @@ export function ProgramLibrary({
             <Button
               variant="ghost"
               className="flex-1"
-              onClick={() => setBuilderOpen(false)}
+              onClick={() => {
+                setBuilderOpen(false);
+                setEditingTemplateId(null);
+              }}
             >
               انصراف
             </Button>
             <Button
               className="flex-[2]"
-              onClick={handleCreate}
-              disabled={busy || !title.trim()}
+              onClick={handleSaveBuilder}
+              disabled={busy || !title.trim() || days.length === 0}
             >
-              <Plus className="w-4 h-4" />
-              ذخیره در پروفایل مربی
+              {editingTemplateId === null ? (
+                <Plus className="w-4 h-4" />
+              ) : (
+                <Save className="w-4 h-4" />
+              )}
+              {editingTemplateId === null
+                ? "ذخیره در پروفایل مربی"
+                : "ذخیره تغییرات برنامه"}
             </Button>
           </div>
         </div>

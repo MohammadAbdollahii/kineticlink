@@ -31,6 +31,7 @@ export interface TemplateExercise {
   restSec: number;
   rpe: number;
   note: string | null;
+  videoUrl: string | null;
 }
 
 export interface TemplateDay {
@@ -53,6 +54,31 @@ export interface ProgramTemplate {
   timesAssigned: number;
   isArchived: boolean;
   days: TemplateDay[];
+}
+
+export interface ProgramTemplateDraftExercise {
+  name: string;
+  sets: number;
+  reps: string;
+  restSec: number;
+  rpe: number;
+  note: string;
+  videoUrl?: string | null;
+}
+
+export interface ProgramTemplateDraftDay {
+  title: string;
+  exercises: ProgramTemplateDraftExercise[];
+}
+
+export interface ProgramTemplateDraft {
+  title: string;
+  goal: string;
+  weeks: number;
+  daysPerWeek: number;
+  level: string;
+  description: string;
+  days: ProgramTemplateDraftDay[];
 }
 
 export interface Assignment {
@@ -137,8 +163,22 @@ export interface WorkoutLog {
 export interface LibraryExercise {
   id: number;
   name: string;
+  englishName: string | null;
   muscle: string;
   equipment: string;
+  videoUrl: string | null;
+  instructions: string | null;
+  coachId: number | null;
+  createdAt: string | null;
+}
+
+export interface NewLibraryExercise {
+  name: string;
+  englishName?: string;
+  muscle: string;
+  equipment: string;
+  videoUrl?: string;
+  instructions?: string;
 }
 
 export interface WorkspaceData {

@@ -10,6 +10,7 @@ import {
   CalendarDays,
   ClipboardList,
   Pause,
+  Play,
 } from "lucide-react";
 import {
   Avatar,
@@ -21,15 +22,19 @@ import {
 } from "./ui";
 import type {
   Assignment,
+  LibraryExercise,
   ProgramTemplate,
   User,
   WorkoutLog,
 } from "@/lib/types";
+import { exerciseVideoSearchUrl } from "@/lib/exercise-utils";
+import { ExerciseGuide } from "./ExerciseGuide";
 
 export function AthleteProgram({
   viewer,
   assignment,
   template,
+  library,
   coach,
   logs,
   onLog,
@@ -38,6 +43,7 @@ export function AthleteProgram({
   viewer: User;
   assignment?: Assignment | null;
   template?: ProgramTemplate | null;
+  library: LibraryExercise[];
   coach?: User | null;
   logs: WorkoutLog[];
   onLog: (payload: {
@@ -292,6 +298,15 @@ export function AthleteProgram({
                         {ex.note}
                       </p>
                     )}
+                    <a
+                      href={ex.videoUrl || exerciseVideoSearchUrl(ex.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-bold text-[#D7FF3E] hover:underline"
+                    >
+                      <Play className="w-3 h-3 fill-current" />
+                      ویدئوی آموزشی
+                    </a>
                   </div>
                 </div>
 
@@ -306,6 +321,8 @@ export function AthleteProgram({
                   </Pill>
                 </div>
               </div>
+
+              <ExerciseGuide exerciseName={ex.name} library={library} />
 
               {/* ست‌ها */}
               <div className="flex flex-col gap-2">
