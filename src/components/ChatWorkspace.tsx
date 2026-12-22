@@ -507,7 +507,7 @@ export function ChatWorkspace({
           </Panel>
 
           {/* گفتگوی فعال */}
-          <Panel className="lg:col-span-8 flex flex-col h-[78vh] min-h-[520px] sm:h-[620px] sm:min-h-0 overflow-hidden">
+          <Panel className="lg:col-span-8 min-w-0 flex flex-col h-[78vh] min-h-[520px] sm:h-[620px] sm:min-h-0 overflow-hidden">
             {activeThread ? (
               <>
                 {/* سربرگ گفتگو */}
@@ -808,7 +808,7 @@ export function ChatWorkspace({
                       در حال ارسال «{uploading}» ...
                     </div>
                   )}
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -840,7 +840,7 @@ export function ChatWorkspace({
                           ? "پیام خود را به ورزشکار بنویس..."
                           : "پیام خود را به مربی بنویس..."
                       }
-                      className="flex-1 bg-[#0E131B] border border-[#262F40] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#5B6577] focus:border-[#D7FF3E] focus:outline-none"
+                      className="min-w-0 flex-1 bg-[#0E131B] border border-[#262F40] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#5B6577] focus:border-[#D7FF3E] focus:outline-none"
                     />
                     <button
                       type="button"

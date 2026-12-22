@@ -167,7 +167,12 @@ export function AppShell() {
 
   // ── ارتباط‌ها ───────────────────────────────────────────────────────────
   const handleAccept = async (connectionId: number) => {
-    await api("/api/connections", "PATCH", { id: connectionId, status: "active" });
+    if (!viewer) return;
+    await api("/api/connections", "PATCH", {
+      id: connectionId,
+      status: "active",
+      actorId: viewer.id,
+    });
     await refresh();
     notify("همکاری فعال شد");
   };
