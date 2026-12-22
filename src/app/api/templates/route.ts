@@ -6,6 +6,21 @@ import {
   templateExercises,
 } from "@/db/schema";
 import { eq } from "drizzle-orm";
+import { exerciseVideoSearchUrl } from "@/lib/exercise-utils";
+
+function safeExerciseVideoUrl(value: unknown, exerciseName: string): string {
+  if (typeof value === "string" && value.trim()) {
+    try {
+      const url = new URL(value.trim());
+      if (url.protocol === "https:" || url.protocol === "http:") {
+        return url.toString();
+      }
+    } catch {
+      // Use the standard video search link for malformed or unsafe URLs.
+    }
+  }
+  return exerciseVideoSearchUrl(exerciseName);
+}
 
 export async function POST(req: NextRequest) {
   try {
@@ -87,6 +102,7 @@ export async function POST(req: NextRequest) {
               restSec: e.restSec,
               rpe: e.rpe,
               note: e.note,
+              videoUrl: e.videoUrl,
             }))
           );
         }
@@ -137,15 +153,17 @@ export async function POST(req: NextRequest) {
         await db.insert(templateExercises).values(
           exercises.map((raw: unknown, idx: number) => {
             const e = (raw || {}) as Record<string, unknown>;
+            const name = String(e.name || "حرکت جدید");
             return {
               templateDayId: dayRow.id,
               orderIndex: idx + 1,
-              name: String(e.name || "حرکت جدید"),
+              name,
               sets: Number(e.sets || 3),
               reps: String(e.reps || "10-12"),
               restSec: Number(e.restSec || 90),
               rpe: Number(e.rpe || 8),
               note: e.note ? String(e.note) : null,
+              videoUrl: safeExerciseVideoUrl(e.videoUrl, name),
             };
           })
         );
@@ -166,40 +184,210 @@ export async function POST(req: NextRequest) {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { id, title, goal, weeks, daysPerWeek, level, description, isArchived } =
-      body;
-    if (!id) {
-      return NextResponse.json({ error: "id الزامی است" }, { status: 400 });
+    const body = (await req.json()) as Record<string, unknown>;
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "درخواست نامعتبر است" }, { status: 400 });
     }
 
-    const rows = await db
-      .select()
-      .from(programTemplates)
-      .where(eq(programTemplates.id, Number(id)));
-    if (rows.length === 0) {
+    const id = Number(body.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return NextResponse.json({ error: "id معتبر الزامی است" }, { status: 400 });
+    }
+
+    const hasDays = Object.prototype.hasOwnProperty.call(body, "days");
+    if (hasDays && (!Array.isArray(body.days) || body.days.length === 0)) {
+      return NextResponse.json(
+        { error: "برنامه باید دست‌کم یک روز تمرینی داشته باشد" },
+        { status: 400 }
+      );
+    }
+    if (hasDays) {
+      for (const rawDay of body.days as unknown[]) {
+        if (!rawDay || typeof rawDay !== "object" || Array.isArray(rawDay)) {
+          return NextResponse.json(
+            { error: "ساختار روزهای برنامه نامعتبر است" },
+            { status: 400 }
+          );
+        }
+        const day = rawDay as Record<string, unknown>;
+        if (day.exercises !== undefined && !Array.isArray(day.exercises)) {
+          return NextResponse.json(
+            { error: "ساختار حرکات برنامه نامعتبر است" },
+            { status: 400 }
+          );
+        }
+      }
+    }
+    if (
+      body.title !== undefined &&
+      (typeof body.title !== "string" || !body.title.trim())
+    ) {
+      return NextResponse.json(
+        { error: "عنوان برنامه الزامی است" },
+        { status: 400 }
+      );
+    }
+    if (
+      body.goal !== undefined &&
+      (typeof body.goal !== "string" || !body.goal.trim())
+    ) {
+      return NextResponse.json({ error: "هدف برنامه نامعتبر است" }, { status: 400 });
+    }
+    if (
+      body.level !== undefined &&
+      (typeof body.level !== "string" || !body.level.trim())
+    ) {
+      return NextResponse.json({ error: "سطح برنامه نامعتبر است" }, { status: 400 });
+    }
+    if (
+      body.description !== undefined &&
+      body.description !== null &&
+      typeof body.description !== "string"
+    ) {
+      return NextResponse.json(
+        { error: "توضیحات برنامه نامعتبر است" },
+        { status: 400 }
+      );
+    }
+    if (body.isArchived !== undefined && typeof body.isArchived !== "boolean") {
+      return NextResponse.json({ error: "وضعیت آرشیو نامعتبر است" }, { status: 400 });
+    }
+
+    const weeks = body.weeks === undefined ? undefined : Number(body.weeks);
+    const daysPerWeek =
+      body.daysPerWeek === undefined ? undefined : Number(body.daysPerWeek);
+    if (weeks !== undefined && (!Number.isInteger(weeks) || weeks < 1)) {
+      return NextResponse.json({ error: "تعداد هفته نامعتبر است" }, { status: 400 });
+    }
+    if (
+      daysPerWeek !== undefined &&
+      (!Number.isInteger(daysPerWeek) || daysPerWeek < 1 || daysPerWeek > 7)
+    ) {
+      return NextResponse.json(
+        { error: "تعداد روزهای تمرین در هفته نامعتبر است" },
+        { status: 400 }
+      );
+    }
+
+    const requestedDays = hasDays ? (body.days as unknown[]) : [];
+    const result = await db.transaction(async (tx) => {
+      const rows = await tx
+        .select()
+        .from(programTemplates)
+        .where(eq(programTemplates.id, id));
+      if (rows.length === 0) return null;
+
+      const current = rows[0];
+      const [updated] = await tx
+        .update(programTemplates)
+        .set({
+          title:
+            body.title !== undefined ? (body.title as string).trim() : current.title,
+          goal:
+            body.goal !== undefined ? (body.goal as string).trim() : current.goal,
+          weeks: weeks !== undefined ? weeks : current.weeks,
+          daysPerWeek:
+            daysPerWeek !== undefined ? daysPerWeek : current.daysPerWeek,
+          level:
+            body.level !== undefined ? (body.level as string).trim() : current.level,
+          description:
+            body.description === undefined
+              ? current.description
+              : typeof body.description === "string" && body.description.trim()
+                ? body.description.trim()
+                : null,
+          isArchived:
+            body.isArchived !== undefined
+              ? (body.isArchived as boolean)
+              : current.isArchived,
+        })
+        .where(eq(programTemplates.id, id))
+        .returning();
+
+      if (hasDays) {
+        const currentDays = await tx
+          .select()
+          .from(templateDays)
+          .where(eq(templateDays.templateId, id));
+        for (const day of currentDays) {
+          await tx
+            .delete(templateExercises)
+            .where(eq(templateExercises.templateDayId, day.id));
+        }
+        await tx
+          .delete(templateDays)
+          .where(eq(templateDays.templateId, id));
+
+        for (let dayIndex = 0; dayIndex < requestedDays.length; dayIndex++) {
+          const rawDay = requestedDays[dayIndex] as Record<string, unknown>;
+          const dayTitle =
+            typeof rawDay.title === "string" && rawDay.title.trim()
+              ? rawDay.title.trim()
+              : `روز ${dayIndex + 1}`;
+          const [newDay] = await tx
+            .insert(templateDays)
+            .values({
+              templateId: id,
+              dayNumber: dayIndex + 1,
+              title: dayTitle,
+            })
+            .returning();
+
+          const rawExercises = Array.isArray(rawDay.exercises)
+            ? rawDay.exercises
+            : [];
+          const exerciseValues = rawExercises.flatMap((rawExercise, orderIndex) => {
+            if (
+              !rawExercise ||
+              typeof rawExercise !== "object" ||
+              Array.isArray(rawExercise)
+            ) {
+              return [];
+            }
+            const exercise = rawExercise as Record<string, unknown>;
+            const name = typeof exercise.name === "string" ? exercise.name.trim() : "";
+            if (!name) return [];
+
+            const rawSets = Number(exercise.sets);
+            const rawRestSec = Number(exercise.restSec);
+            const rawRpe = Number(exercise.rpe);
+            return [
+              {
+                templateDayId: newDay.id,
+                orderIndex: orderIndex + 1,
+                name,
+                sets: Number.isFinite(rawSets) ? Math.max(1, Math.trunc(rawSets)) : 3,
+                reps:
+                  typeof exercise.reps === "string" && exercise.reps.trim()
+                    ? exercise.reps.trim()
+                    : "10-12",
+                restSec: Number.isFinite(rawRestSec)
+                  ? Math.max(0, Math.trunc(rawRestSec))
+                  : 90,
+                rpe: Number.isFinite(rawRpe)
+                  ? Math.min(10, Math.max(1, rawRpe))
+                  : 8,
+                note:
+                  typeof exercise.note === "string" && exercise.note.trim()
+                    ? exercise.note.trim()
+                    : null,
+                videoUrl: safeExerciseVideoUrl(exercise.videoUrl, name),
+              },
+            ];
+          });
+          if (exerciseValues.length > 0) {
+            await tx.insert(templateExercises).values(exerciseValues);
+          }
+        }
+      }
+
+      return updated || current;
+    });
+
+    if (!result) {
       return NextResponse.json({ error: "برنامه یافت نشد" }, { status: 404 });
     }
-    const cur = rows[0];
-
-    const [updated] = await db
-      .update(programTemplates)
-      .set({
-        title: title !== undefined ? String(title) : cur.title,
-        goal: goal !== undefined ? String(goal) : cur.goal,
-        weeks: weeks !== undefined ? Number(weeks) : cur.weeks,
-        daysPerWeek:
-          daysPerWeek !== undefined ? Number(daysPerWeek) : cur.daysPerWeek,
-        level: level !== undefined ? String(level) : cur.level,
-        description:
-          description !== undefined ? String(description) : cur.description,
-        isArchived:
-          isArchived !== undefined ? Boolean(isArchived) : cur.isArchived,
-      })
-      .where(eq(programTemplates.id, Number(id)))
-      .returning();
-
-    return NextResponse.json({ template: updated });
+    return NextResponse.json({ template: result });
   } catch (error) {
     console.error("PATCH /api/templates error:", error);
     return NextResponse.json(

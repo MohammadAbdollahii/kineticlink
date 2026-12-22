@@ -7,6 +7,7 @@ import {
   MessageSquare,
   Dumbbell,
   ClipboardList,
+  Check,
   CheckCheck,
   Sparkles,
   Inbox,
@@ -243,7 +244,6 @@ export function ChatWorkspace({
     threads.find((t) => `${t.coachId}-${t.athleteId}` === activeKey) ||
     threads[0] ||
     null;
-
   const threadMessages = useMemo(() => {
     if (!activeThread) return [];
     return messages
@@ -506,7 +506,7 @@ export function ChatWorkspace({
           </Panel>
 
           {/* گفتگوی فعال */}
-          <Panel className="lg:col-span-8 flex flex-col h-[78vh] min-h-[520px] sm:h-[620px] sm:min-h-0 overflow-hidden">
+          <Panel className="lg:col-span-8 min-w-0 flex flex-col h-[78vh] min-h-[520px] sm:h-[620px] sm:min-h-0 overflow-hidden">
             {activeThread ? (
               <>
                 {/* سربرگ گفتگو */}
@@ -735,12 +735,46 @@ export function ChatWorkspace({
                           </p>
 
                           <div
-                            className={`flex items-center gap-1 mt-1.5 text-[10px] ${
+                            className={`flex items-center gap-1.5 mt-1.5 text-[10px] ${
                               mine ? "text-[#0B0E14]/55" : "text-[#6B7688]"
                             }`}
                           >
                             <span>{clockTime(m.createdAt)}</span>
-                            {mine && m.isRead && <CheckCheck className="w-3 h-3" />}
+                            {mine && (
+                              <span
+                                role="img"
+                                aria-label={
+                                  m.isRead
+                                    ? "پیام خوانده شده"
+                                    : "پیام ارسال شده اما هنوز خوانده نشده"
+                                }
+                                title={
+                                  m.isRead
+                                    ? "پیام خوانده شده"
+                                    : "پیام هنوز خوانده نشده"
+                                }
+                                className={`inline-flex items-center gap-0.5 whitespace-nowrap ${
+                                  m.isRead
+                                    ? "font-extrabold text-[#0B0E14]"
+                                    : "font-semibold text-[#0B0E14]/60"
+                                }`}
+                              >
+                                {m.isRead ? (
+                                  <CheckCheck
+                                    className="w-3 h-3"
+                                    aria-hidden="true"
+                                  />
+                                ) : (
+                                  <Check
+                                    className="w-3 h-3"
+                                    aria-hidden="true"
+                                  />
+                                )}
+                                <span aria-hidden="true">
+                                  {m.isRead ? "خوانده شد" : "خوانده نشده"}
+                                </span>
+                              </span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -773,7 +807,7 @@ export function ChatWorkspace({
                       در حال ارسال «{uploading}» ...
                     </div>
                   )}
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -805,7 +839,7 @@ export function ChatWorkspace({
                           ? "پیام خود را به ورزشکار بنویس..."
                           : "پیام خود را به مربی بنویس..."
                       }
-                      className="flex-1 bg-[#0E131B] border border-[#262F40] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#5B6577] focus:border-[#D7FF3E] focus:outline-none"
+                      className="min-w-0 flex-1 bg-[#0E131B] border border-[#262F40] rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#5B6577] focus:border-[#D7FF3E] focus:outline-none"
                     />
                     <button
                       type="button"

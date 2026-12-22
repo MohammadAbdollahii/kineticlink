@@ -13,6 +13,7 @@ import {
   exerciseLibrary,
 } from "@/db/schema";
 import { asc, desc } from "drizzle-orm";
+import { toPublicUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +63,7 @@ export async function GET() {
     }));
 
     return NextResponse.json({
-      users: allUsers,
+      users: allUsers.map(toPublicUser),
       connections: allConnections,
       templates,
       assignments: allAssignments,
