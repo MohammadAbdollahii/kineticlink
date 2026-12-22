@@ -3,6 +3,8 @@
 import React, { useMemo, useState } from "react";
 import { Search, Dumbbell, Sparkles, RotateCcw } from "lucide-react";
 import { EXERCISE_ANIMATIONS, EXERCISE_CATEGORIES } from "@/lib/exercise-animations";
+import { getExerciseLottieAnimationUrl } from "@/lib/exercise-lottie-animations";
+import { LazyLottieExercisePreview } from "@/components/LazyLottieExercisePreview";
 
 export default function ExercisesGalleryPage() {
   const [query, setQuery] = useState("");
@@ -30,11 +32,11 @@ export default function ExercisesGalleryPage() {
             <div>
               <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#D7FF3E]/25 bg-[#D7FF3E]/10 px-3 py-1 text-xs font-bold text-[#D7FF3E]">
                 <Sparkles className="h-3.5 w-3.5" />
-                ۱۳۶ حرکت سه‌بعدی با هایلایت عضلات هدف
+                ۱۳۶ انیمیشن تمرینی
               </div>
-              <h1 className="text-xl font-extrabold sm:text-2xl">کتابخانهٔ انیمیشن‌های سه‌بعدی حرکات</h1>
+              <h1 className="text-xl font-extrabold sm:text-2xl">کتابخانهٔ انیمیشن‌های حرکات</h1>
               <p className="mt-2 text-sm leading-relaxed text-[#A9B6C8]">
-                هر حرکت به‌صورت حلقهٔ سه‌بعدی بی‌درز با نمایش تجهیزات ورزشی و رنگ زرد روی عضلات درگیر اجرا می‌شود.
+                حرکات را بر اساس عضله و وسیله پیدا کن و انیمیشن و نکتهٔ اجرایی هرکدام را ببین.
               </p>
             </div>
             <div className="rounded-xl border border-[#263143] bg-[#0B111A] px-4 py-3 text-center">
@@ -94,41 +96,56 @@ export default function ExercisesGalleryPage() {
           </div>
         ) : (
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filtered.map((item) => (
-              <article
-                key={item.index}
-                className="overflow-hidden rounded-2xl border border-[#232D3E] bg-[#101620] shadow-lg shadow-black/20 transition hover:border-[#D7FF3E]/40"
-              >
-                <div className="relative overflow-hidden bg-[#121822]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.url}
-                    alt={`انیمیشن سه‌بعدی ${item.name}`}
-                    loading="lazy"
-                    className="block aspect-[5/4] w-full bg-[#121822] object-contain"
-                  />
-                  <span className="absolute right-3 top-3 rounded-lg bg-[#0B1018]/85 px-2 py-0.5 text-[11px] font-bold text-[#D7FF3E] backdrop-blur">
-                    #{(item.index + 1).toLocaleString("fa-IR")}
-                  </span>
-                  <span className="absolute left-3 top-3 rounded-lg border border-[#D7FF3E]/20 bg-[#0B1018]/85 px-2 py-0.5 text-[10px] font-bold text-[#D7FF3E] backdrop-blur">
-                    {item.muscle}
-                  </span>
-                </div>
-                <div className="p-3.5">
-                  <h2 className="text-sm font-extrabold text-white">{item.name}</h2>
-                  <p dir="ltr" className="mt-1 text-right text-[11px] font-medium text-[#8F9EB2]">
-                    {item.englishName}
-                  </p>
-                  <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-[#182130] px-2 py-1 text-[11px] text-[#B8C4D4]">
-                    <Dumbbell className="h-3 w-3 text-[#72D8FF]" />
-                    {item.equipment}
+            {filtered.map((item) => {
+              const lottieUrl = getExerciseLottieAnimationUrl(
+                item.englishName,
+                item.name
+              );
+
+              return (
+                <article
+                  key={item.index}
+                  className="overflow-hidden rounded-2xl border border-[#232D3E] bg-[#101620] shadow-lg shadow-black/20 transition hover:border-[#D7FF3E]/40"
+                >
+                  <div className="relative aspect-[5/4] overflow-hidden bg-[#121822]">
+                    {lottieUrl ? (
+                      <LazyLottieExercisePreview
+                        src={lottieUrl}
+                        fallbackSrc={item.url}
+                        alt={`انیمیشن ${item.name}`}
+                      />
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.url}
+                        alt={`انیمیشن ${item.name}`}
+                        loading="lazy"
+                        className="block h-full w-full bg-[#121822] object-contain"
+                      />
+                    )}
+                    <span className="absolute right-3 top-3 rounded-lg bg-[#0B1018]/85 px-2 py-0.5 text-[11px] font-bold text-[#D7FF3E] backdrop-blur">
+                      #{(item.index + 1).toLocaleString("fa-IR")}
+                    </span>
+                    <span className="absolute left-3 top-3 rounded-lg border border-[#D7FF3E]/20 bg-[#0B1018]/85 px-2 py-0.5 text-[10px] font-bold text-[#D7FF3E] backdrop-blur">
+                      {item.muscle}
+                    </span>
                   </div>
-                  {item.instructions && (
-                    <p className="mt-2.5 text-[11px] leading-relaxed text-[#9AA8BC]">{item.instructions}</p>
-                  )}
-                </div>
-              </article>
-            ))}
+                  <div className="p-3.5">
+                    <h2 className="text-sm font-extrabold text-white">{item.name}</h2>
+                    <p dir="ltr" className="mt-1 text-right text-[11px] font-medium text-[#8F9EB2]">
+                      {item.englishName}
+                    </p>
+                    <div className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg bg-[#182130] px-2 py-1 text-[11px] text-[#B8C4D4]">
+                      <Dumbbell className="h-3 w-3 text-[#72D8FF]" />
+                      {item.equipment}
+                    </div>
+                    {item.instructions && (
+                      <p className="mt-2.5 text-[11px] leading-relaxed text-[#9AA8BC]">{item.instructions}</p>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
