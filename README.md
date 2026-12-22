@@ -1,4 +1,4 @@
-# کینتیک‌لینک
+# ورزینو؛ همراهِ مسیر پیشرفت
 
 پروژه با Next.js و PostgreSQL ساخته شده است. اتصال دیتابیس با درایور `pg` انجام می‌شود؛ بنابراین Supabase در این پروژه نقش PostgreSQL را دارد و نیازی به Supabase JS client یا API keyهای Supabase نیست.
 

@@ -322,7 +322,7 @@ export function AppShell() {
             <Dumbbell className="w-6 h-6" />
           </div>
           <span className="text-xs font-mono text-[#6B7688]">
-            LOADING KINETICLINK...
+            در حال بارگذاری ورزینو...
           </span>
         </div>
       </div>
@@ -433,11 +433,9 @@ export function AppShell() {
               <Dumbbell className="w-5 h-5 stroke-[2.5]" />
             </div>
             <div>
-              <div className="text-sm font-extrabold tracking-tight">
-                کینتیک<span className="text-[#D7FF3E]">لینک</span>
-              </div>
-              <div className="text-[10px] font-mono text-[#6B7688] tracking-widest hidden sm:block">
-                COACH × ATHLETE
+              <div className="text-sm font-extrabold tracking-tight">ورزینو</div>
+              <div className="hidden text-[10px] font-medium text-[#6B7688] sm:block">
+                همراهِ مسیر پیشرفت
               </div>
             </div>
           </div>
