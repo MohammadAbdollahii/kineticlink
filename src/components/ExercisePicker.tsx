@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Library, LoaderCircle, Play, Plus, Search, X } from "lucide-react";
 import { Field, inputClass } from "./ui";
 import { exerciseVideoSearchUrl } from "@/lib/exercise-utils";
@@ -15,6 +15,7 @@ export function ExercisePicker({
   onCreateExercise,
   videoUrl,
   showGuide = true,
+  autoOpen = false,
 }: {
   value: string;
   exercises: LibraryExercise[];
@@ -23,8 +24,9 @@ export function ExercisePicker({
   onCreateExercise: (payload: NewLibraryExercise) => Promise<LibraryExercise>;
   videoUrl?: string | null;
   showGuide?: boolean;
+  autoOpen?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoOpen);
   const [query, setQuery] = useState("");
   const [muscleFilter, setMuscleFilter] = useState("همه عضلات");
   const [customOpen, setCustomOpen] = useState(false);
@@ -131,7 +133,17 @@ export function ExercisePicker({
       <div className="flex items-center gap-2">
         <input
           value={value}
-          onChange={(event) => onChange(event.target.value, null)}
+          onChange={(event) => {
+            const nextValue = event.target.value;
+            if (!nextValue.trim()) {
+              setQuery("");
+              setMuscleFilter("همه عضلات");
+              setCustomOpen(false);
+              setError("");
+              setOpen(true);
+            }
+            onChange(nextValue, null);
+          }}
           placeholder="نام حرکت"
           aria-label="نام حرکت"
           className="flex-1 min-w-0 bg-[#0E131B] border border-[#262F40] rounded-lg px-3 py-2 text-xs text-white placeholder:text-[#5B6577] focus:border-[#D7FF3E] focus:outline-none"
