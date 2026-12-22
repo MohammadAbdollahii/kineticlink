@@ -139,11 +139,9 @@ export function Onboarding({ onLogin, onRegister }: {
               <Dumbbell className="w-6 h-6 stroke-[2.5]" />
             </div>
             <div>
-              <div className="text-lg font-extrabold tracking-tight">
-                کینتیک<span className="text-[#D7FF3E]">لینک</span>
-              </div>
-              <div className="text-[10px] font-mono text-[#8C97A8] tracking-widest">
-                COACH × ATHLETE PLATFORM
+              <div className="text-lg font-extrabold tracking-tight">ورزینو</div>
+              <div className="text-[10px] font-medium text-[#8C97A8]">
+                همراهِ مسیر پیشرفت
               </div>
             </div>
           </div>

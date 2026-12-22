@@ -5,9 +5,10 @@ import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "کینتیک‌لینک | ارتباط و مدیریت مربی و ورزشکار",
+  applicationName: "ورزینو",
+  title: "ورزینو؛ همراهِ مسیر پیشرفت",
   description:
-    "پلتفرم ساده و ورزشی برای ارتباط مربی و بدنساز، ساخت و ذخیره برنامه‌های تمرینی در پروفایل مربی، گفتگو و ارسال فایل.",
+    "ورزینو همراه مربی و ورزشکار برای ساخت برنامهٔ تمرینی، گفتگو و پیگیری مسیر پیشرفت است.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
