@@ -838,23 +838,64 @@ export function ProgramLibrary({
                     />
                   </Field>
                 </div>
+
+                <div className="mt-4 rounded-2xl border border-[#273244] bg-[#111720]/80 p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 text-[10px] font-extrabold text-white">
+                      <CalendarDays className="h-3.5 w-3.5 text-[#D7FF3E]" />
+                      تقسیم‌بندی روزها
+                    </span>
+                    <span className="text-[9px] text-[#778397]">{days.length} جلسه</span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+                    {days.slice(0, 4).map((day, dayIndex) => (
+                      <div
+                        key={`${day.title}-${dayIndex}`}
+                        className="flex min-w-0 items-center justify-between gap-2 rounded-xl bg-[#0D1219] px-3 py-2"
+                      >
+                        <span className="min-w-0 truncate text-[10px] font-semibold text-[#C6D0DF]">
+                          {day.title.trim() || `روز ${dayIndex + 1}`}
+                        </span>
+                        <span className="shrink-0 text-[9px] text-[#748095]">
+                          {day.exercises.length} حرکت
+                        </span>
+                      </div>
+                    ))}
+                    {days.length > 4 && (
+                      <div className="rounded-xl bg-[#0D1219] px-3 py-2 text-[9px] text-[#748095]">
+                        و {days.length - 4} جلسهٔ دیگر
+                      </div>
+                    )}
+                    {days.length === 0 && (
+                      <p className="col-span-full text-[10px] text-[#748095]">
+                        هنوز روزی اضافه نشده است.
+                      </p>
+                    )}
+                  </div>
+                </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div className="rounded-2xl border border-[#273244] bg-[#141A24] px-3 py-2.5">
-                  <div className="text-[9px] font-bold text-[#7D899D]">مدت برنامه</div>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-2xl border border-[#273244] bg-[#141A24] px-2.5 py-2.5">
+                  <div className="text-[9px] font-bold text-[#7D899D]">مدت</div>
                   <div className="mt-1 text-sm font-extrabold text-[#D7FF3E]">{weeks} هفته</div>
                 </div>
-                <div className="rounded-2xl border border-[#273244] bg-[#141A24] px-3 py-2.5">
-                  <div className="text-[9px] font-bold text-[#7D899D]">جلسه در هفته</div>
+                <div className="rounded-2xl border border-[#273244] bg-[#141A24] px-2.5 py-2.5">
+                  <div className="text-[9px] font-bold text-[#7D899D]">جلسه/هفته</div>
                   <div className="mt-1 text-sm font-extrabold text-[#D7FF3E]">{daysPerWeek} روز</div>
+                </div>
+                <div className="rounded-2xl border border-[#273244] bg-[#141A24] px-2.5 py-2.5">
+                  <div className="text-[9px] font-bold text-[#7D899D]">حرکت‌ها</div>
+                  <div className="mt-1 text-sm font-extrabold text-[#D7FF3E]">
+                    {days.reduce((count, day) => count + day.exercises.length, 0)}
+                  </div>
                 </div>
               </div>
             </section>
 
             <aside
               dir="rtl"
-              className="flex h-full min-w-0 flex-col gap-4 self-stretch rounded-3xl border border-[#263143] bg-[#0F141C] p-4 sm:p-5"
+              className="flex h-full min-w-0 flex-col gap-3 self-stretch rounded-3xl border border-[#263143] bg-[#0F141C] p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -863,8 +904,16 @@ export function ProgramLibrary({
                   </span>
                   <div>
                     <h4 className="text-sm font-extrabold text-white">پیش‌نمایش حرکت</h4>
-                    <p className="mt-0.5 text-[10px] text-[#788599]">
-                      {activeExercise?.name.trim() || "یک حرکت از برنامه انتخاب کن"}
+                    <p className="mt-0.5 max-w-56 truncate text-[10px] text-[#788599]">
+                      {activeExercise?.name.trim()
+                        ? [
+                            activeExercise.name.trim(),
+                            activeLibraryExercise?.muscle,
+                            days[activeExerciseSelection.dayIndex]?.title.trim(),
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : "یک حرکت از برنامه انتخاب کن"}
                     </p>
                   </div>
                 </div>
@@ -953,9 +1002,10 @@ export function ProgramLibrary({
                             englishName={activeLibraryExercise?.englishName}
                             instructions={activeLibraryExercise?.instructions}
                             library={library}
+                            compact
                           />
                         ) : (
-                          <div className="flex aspect-[5/4] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#2B3547] bg-[#0E131B] px-4 text-center">
+                          <div className="flex aspect-video flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#2B3547] bg-[#0E131B] px-4 text-center">
                             <Dumbbell className="h-6 w-6 text-[#647187]" />
                             <span className="text-[10px] font-bold text-[#A8B4C5]">
                               پیش‌نمایش تصویری این حرکت در دسترس نیست
@@ -966,25 +1016,20 @@ export function ProgramLibrary({
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[10px]">
-                    <div className="flex items-center gap-2">
-                      <span className="font-extrabold text-white">{activeExercise.name}</span>
-                      {activeLibraryExercise?.muscle && (
-                        <span className="rounded-full border border-[#D7FF3E]/20 bg-[#D7FF3E]/[0.07] px-2 py-1 text-[9px] font-bold text-[#C8E86A]">
-                          عضلات: {activeLibraryExercise.muscle}
-                        </span>
-                      )}
-                    </div>
-                    {days[activeExerciseSelection.dayIndex]?.title && (
-                      <span className="text-[#748095]">
-                        {days[activeExerciseSelection.dayIndex].title}
+                  <details className="group rounded-xl border border-[#263143] bg-[#141A24]">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-[10px] font-bold text-[#C5CFDD] marker:hidden">
+                      <span className="inline-flex items-center gap-2">
+                        <Video className="h-4 w-4 text-[#A99BFF]" />
+                        لینک ویدئوی حرکت
                       </span>
-                    )}
-                  </div>
-
-                  <Field label="لینک ویدئوی حرکت">
-                    <div className="relative">
-                      <Video className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#788599]" />
+                      <span className="ms-auto text-[9px] text-[#748095]">
+                        {activeExercise.videoUrl ?? activeLibraryExercise?.videoUrl
+                          ? "لینک ثبت شده"
+                          : "اختیاری"}
+                      </span>
+                      <ChevronDown className="h-3.5 w-3.5 shrink-0 text-[#748095] transition-transform group-open:rotate-180" />
+                    </summary>
+                    <div className="border-t border-[#263143] px-3 pb-3 pt-2">
                       <input
                         type="url"
                         dir="ltr"
@@ -1001,26 +1046,27 @@ export function ProgramLibrary({
                           )
                         }
                         placeholder="https://..."
-                        className={`${inputClass} !rounded-xl ps-9 text-xs`}
+                        className={`${inputClass} !rounded-xl text-xs`}
                         aria-label="لینک ویدئوی حرکت"
                       />
+                      <span className="mt-1.5 block text-[9px] leading-relaxed text-[#667287]">
+                        لینک مستقیم ویدئو یا نشانی YouTube و Vimeo را وارد کن.
+                      </span>
+                      {activeExternalVideoUrl && (
+                        <a
+                          href={activeExternalVideoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold text-[#B7A9FF] hover:text-white"
+                        >
+                          <Play className="h-3.5 w-3.5 fill-current" />
+                          {activePreviewVideoUrl.includes("youtube.com/results?")
+                            ? "جست‌وجوی ویدئو"
+                            : "بازکردن لینک"}
+                        </a>
+                      )}
                     </div>
-                    <span className="text-[9px] leading-relaxed text-[#667287]">
-                      لینک مستقیم ویدئو یا نشانی YouTube و Vimeo را وارد کن.
-                    </span>
-                  </Field>
-
-                  {activeExternalVideoUrl && (
-                    <a
-                      href={activeExternalVideoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#8B78FF]/25 bg-[#8B78FF]/[0.07] px-3 py-2 text-[10px] font-extrabold text-[#B7A9FF] transition hover:bg-[#8B78FF]/[0.13]"
-                    >
-                      <Play className="h-3.5 w-3.5 fill-current" />
-                      مشاهدهٔ لینک ویدئو
-                    </a>
-                  )}
+                  </details>
 
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                     <Field label="تعداد ست">
