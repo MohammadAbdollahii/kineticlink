@@ -1,6 +1,26 @@
+"use client";
+
 import React from "react";
+import dynamic from "next/dynamic";
 import type { LibraryExercise } from "@/lib/types";
 import { getExerciseAnimationUrl } from "@/lib/exercise-animations";
+import { getExerciseLottieAnimationUrl } from "@/lib/exercise-lottie-animations";
+
+const LottieExercisePreview = dynamic(
+  () =>
+    import("./LottieExercisePreview").then(
+      (module) => module.LottieExercisePreview
+    ),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="absolute inset-0 animate-pulse bg-[#121822]"
+        aria-hidden="true"
+      />
+    ),
+  }
+);
 
 type MotionKind = "squat" | "bench" | "deadlift" | "push-up" | "curl";
 
@@ -256,8 +276,14 @@ export function ExerciseGuide({
   const resolvedEnglishName = englishName ?? libraryExercise?.englishName;
   const resolvedInstructions = instructions ?? libraryExercise?.instructions;
   const animationUrl = getExerciseAnimationUrl(resolvedEnglishName, exerciseName);
+  const lottieAnimationUrl = getExerciseLottieAnimationUrl(
+    resolvedEnglishName,
+    exerciseName
+  );
   const motion = getMotionKind(exerciseName, resolvedEnglishName);
-  if (!animationUrl && !motion && !resolvedInstructions) return null;
+  if (!lottieAnimationUrl && !animationUrl && !motion && !resolvedInstructions) {
+    return null;
+  }
 
   return (
     <div
@@ -265,7 +291,32 @@ export function ExerciseGuide({
         compact ? "gap-1.5 p-2" : "gap-2 p-3"
       }`}
     >
-      {animationUrl ? (
+      {lottieAnimationUrl ? (
+        <div>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="text-[11px] font-extrabold text-white">انیمیشن برداری حرکت</div>
+            <div className="rounded-full border border-[#D7FF3E]/20 bg-[#D7FF3E]/8 px-2 py-1 text-[9px] font-bold text-[#D7FF3E]">
+              {libraryExercise?.muscle || "عضلات هدف"}
+            </div>
+          </div>
+          <div
+            className={`relative overflow-hidden rounded-xl border border-[#263143] bg-[#121822] ${
+              compact ? "aspect-video" : "aspect-[5/4]"
+            }`}
+          >
+            <LottieExercisePreview
+              src={lottieAnimationUrl}
+              fallbackSrc={animationUrl}
+              alt={`انیمیشن ${resolvedEnglishName || exerciseName}`}
+            />
+          </div>
+          {!compact && (
+            <p className="mt-2 text-[9px] leading-relaxed text-[#738096]">
+              انیمیشن حرکت به‌صورت حلقه‌ای پخش می‌شود.
+            </p>
+          )}
+        </div>
+      ) : animationUrl ? (
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
             <div className="text-[11px] font-extrabold text-white">انیمیشن سه‌بعدی حرکت</div>
