@@ -13,12 +13,16 @@ export function ExercisePicker({
   coachId,
   onChange,
   onCreateExercise,
+  videoUrl,
+  showGuide = true,
 }: {
   value: string;
   exercises: LibraryExercise[];
   coachId: number;
   onChange: (name: string, exercise: LibraryExercise | null) => void;
   onCreateExercise: (payload: NewLibraryExercise) => Promise<LibraryExercise>;
+  videoUrl?: string | null;
+  showGuide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -64,7 +68,13 @@ export function ExercisePicker({
   const selectedExercise = availableExercises.find(
     (exercise) => exercise.name.toLocaleLowerCase() === value.trim().toLocaleLowerCase()
   );
-  const demoUrl = selectedExercise?.videoUrl || (value.trim() ? exerciseVideoSearchUrl(value, selectedExercise?.englishName) : "");
+  const demoUrl =
+    videoUrl !== null && videoUrl !== undefined
+      ? videoUrl.trim()
+      : selectedExercise?.videoUrl ||
+        (value.trim()
+          ? exerciseVideoSearchUrl(value, selectedExercise?.englishName)
+          : "");
   const isSearchVideo = demoUrl.includes("youtube.com/results?");
 
   const openPicker = () => {
@@ -153,7 +163,7 @@ export function ExercisePicker({
         )}
       </div>
 
-      {selectedExercise && (
+      {showGuide && selectedExercise && (
         <ExerciseGuide
           exerciseName={selectedExercise.name}
           englishName={selectedExercise.englishName}

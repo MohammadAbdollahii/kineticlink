@@ -1,7 +1,7 @@
 "use client";
 
-import React from "react";
-import { X } from "lucide-react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { initials } from "@/lib/types";
 
 export function Avatar({
@@ -171,6 +171,178 @@ export function Field({
 export const inputClass =
   "bg-[#0E131B] border border-[#262F40] rounded-xl px-3 py-2.5 text-sm text-white placeholder:text-[#5B6577] focus:border-[#D7FF3E] focus:outline-none transition w-full";
 
+export function SelectDropdown({
+  value,
+  options,
+  onChange,
+  ariaLabel,
+  placeholder = "انتخاب کنید",
+}: {
+  value: string;
+  options: readonly string[];
+  onChange: (value: string) => void;
+  ariaLabel: string;
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(() =>
+    Math.max(0, options.indexOf(value))
+  );
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const listboxId = `select-listbox-${useId().replace(/:/g, "")}`;
+  const selectedIndex = options.indexOf(value);
+
+  const openMenu = () => {
+    setHighlightedIndex(selectedIndex >= 0 ? selectedIndex : 0);
+    setOpen(true);
+  };
+
+  const chooseOption = (option: string) => {
+    onChange(option);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (!open) return;
+
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsidePointer);
+    return () =>
+      document.removeEventListener("pointerdown", closeOnOutsidePointer);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) {
+      optionRefs.current[highlightedIndex]?.scrollIntoView({ block: "nearest" });
+    }
+  }, [highlightedIndex, open]);
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
+    if (options.length === 0) return;
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      if (!open) openMenu();
+      else setHighlightedIndex((index) => Math.min(index + 1, options.length - 1));
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      if (!open) openMenu();
+      else setHighlightedIndex((index) => Math.max(index - 1, 0));
+      return;
+    }
+
+    if (event.key === "Home" && open) {
+      event.preventDefault();
+      setHighlightedIndex(0);
+      return;
+    }
+
+    if (event.key === "End" && open) {
+      event.preventDefault();
+      setHighlightedIndex(options.length - 1);
+      return;
+    }
+
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (!open) openMenu();
+      else if (options[highlightedIndex]) chooseOption(options[highlightedIndex]);
+      return;
+    }
+
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      setOpen(false);
+      return;
+    }
+
+    if (event.key === "Tab") setOpen(false);
+  };
+
+  return (
+    <div ref={rootRef} className="relative w-full">
+      <button
+        ref={triggerRef}
+        type="button"
+        role="combobox"
+        aria-label={ariaLabel}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listboxId}
+        aria-activedescendant={
+          open ? `${listboxId}-option-${highlightedIndex}` : undefined
+        }
+        onClick={() => (open ? setOpen(false) : openMenu())}
+        onKeyDown={handleKeyDown}
+        className={`flex w-full items-center justify-between gap-3 rounded-2xl border bg-[#0E131B] px-3.5 py-3 text-start text-sm font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D7FF3E]/35 ${
+          open
+            ? "border-[#D7FF3E] shadow-[0_0_0_3px_rgba(215,255,62,0.09)]"
+            : "border-[#2B3547] hover:border-[#D7FF3E]/55 hover:bg-[#121923]"
+        }`}
+      >
+        <span className={value ? "truncate text-[#D7FF3E]" : "text-[#788396]"}>
+          {value || placeholder}
+        </span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+            open ? "rotate-180 text-[#D7FF3E]" : "text-[#8C97A8]"
+          }`}
+          aria-hidden="true"
+        />
+      </button>
+
+      {open && (
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-label={ariaLabel}
+          className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-[60] flex max-h-64 flex-col gap-1 overflow-y-auto rounded-2xl border border-[#2B3547] bg-[#10151D] p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.55)]"
+        >
+          {options.map((option, index) => {
+            const selected = option === value;
+            const highlighted = index === highlightedIndex;
+
+            return (
+              <button
+                key={option}
+                ref={(element) => {
+                  optionRefs.current[index] = element;
+                }}
+                id={`${listboxId}-option-${index}`}
+                type="button"
+                role="option"
+                aria-selected={selected}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseEnter={() => setHighlightedIndex(index)}
+                onClick={() => chooseOption(option)}
+                className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-start text-sm font-semibold transition-colors ${
+                  selected
+                    ? "border-[#D7FF3E] bg-[#D7FF3E] text-[#0B0E14] shadow-[0_4px_14px_rgba(215,255,62,0.18)]"
+                    : highlighted
+                      ? "border-[#D7FF3E]/30 bg-[#D7FF3E]/12 text-[#D7FF3E]"
+                      : "border-transparent text-[#C7D0DE] hover:border-[#D7FF3E]/25 hover:bg-[#D7FF3E]/10 hover:text-white"
+                }`}
+              >
+                <span>{option}</span>
+                {selected && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function Modal({
   open,
   onClose,
@@ -178,7 +350,9 @@ export function Modal({
   subtitle,
   children,
   wide = false,
+  extraWide = false,
   topAligned = false,
+  headerIcon,
 }: {
   open: boolean;
   onClose: () => void;
@@ -186,7 +360,9 @@ export function Modal({
   subtitle?: string;
   children: React.ReactNode;
   wide?: boolean;
+  extraWide?: boolean;
   topAligned?: boolean;
+  headerIcon?: React.ReactNode;
 }) {
   if (!open) return null;
 
@@ -203,15 +379,26 @@ export function Modal({
     >
       <div
         className={`bg-[#141922] border border-[#262F40] rounded-t-3xl sm:rounded-3xl w-full ${
-          wide ? "sm:max-w-3xl" : "sm:max-w-lg"
+          extraWide
+            ? "sm:max-w-5xl xl:max-w-6xl"
+            : wide
+              ? "sm:max-w-3xl"
+              : "sm:max-w-lg"
         } ${panelHeight} flex flex-col overflow-hidden shadow-2xl`}
       >
         <div className="flex items-start justify-between gap-3 p-5 border-b border-[#212937] shrink-0">
-          <div>
-            <h3 className="text-base font-extrabold text-white">{title}</h3>
-            {subtitle && (
-              <p className="text-xs text-[#8C97A8] mt-1">{subtitle}</p>
+          <div className="flex min-w-0 items-center gap-3">
+            {headerIcon && (
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D7FF3E]/25 bg-[#D7FF3E]/10 text-[#D7FF3E]">
+                {headerIcon}
+              </span>
             )}
+            <div className="min-w-0">
+              <h3 className="text-base font-extrabold text-white">{title}</h3>
+              {subtitle && (
+                <p className="text-xs text-[#8C97A8] mt-1">{subtitle}</p>
+              )}
+            </div>
           </div>
           <button
             type="button"

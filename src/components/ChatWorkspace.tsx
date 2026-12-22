@@ -244,7 +244,6 @@ export function ChatWorkspace({
     threads.find((t) => `${t.coachId}-${t.athleteId}` === activeKey) ||
     threads[0] ||
     null;
-
   const threadMessages = useMemo(() => {
     if (!activeThread) return [];
     return messages
