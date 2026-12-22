@@ -1,9 +1,17 @@
+const BARBELL_BACK_SQUAT_LOTTIE_URL = "/exercises/barbell-back-squat.json";
+
 const LOTTIE_ANIMATIONS_BY_ENGLISH = new Map<string, string>([
-  ["barbell back squat", "/exercises/barbell-back-squat.json"],
+  ["barbell back squat", BARBELL_BACK_SQUAT_LOTTIE_URL],
+  ["barbell squat", BARBELL_BACK_SQUAT_LOTTIE_URL],
+  ["back squat", BARBELL_BACK_SQUAT_LOTTIE_URL],
 ]);
 
 const LOTTIE_ANIMATIONS_BY_NAME = new Map<string, string>([
-  ["اسکات هالتر پشت", "/exercises/barbell-back-squat.json"],
+  ["اسکات هالتر پشت", BARBELL_BACK_SQUAT_LOTTIE_URL],
+  ["اسکات با هالتر", BARBELL_BACK_SQUAT_LOTTIE_URL],
+  ["اسکات هالتر", BARBELL_BACK_SQUAT_LOTTIE_URL],
+  ["اسکوات با هالتر", BARBELL_BACK_SQUAT_LOTTIE_URL],
+  ["اسکوات هالتر پشت", BARBELL_BACK_SQUAT_LOTTIE_URL],
 ]);
 
 export function getExerciseLottieAnimationUrl(

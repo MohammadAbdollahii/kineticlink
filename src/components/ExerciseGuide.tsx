@@ -1,26 +1,10 @@
 "use client";
 
 import React from "react";
-import dynamic from "next/dynamic";
 import type { LibraryExercise } from "@/lib/types";
 import { getExerciseAnimationUrl } from "@/lib/exercise-animations";
 import { getExerciseLottieAnimationUrl } from "@/lib/exercise-lottie-animations";
-
-const LottieExercisePreview = dynamic(
-  () =>
-    import("./LottieExercisePreview").then(
-      (module) => module.LottieExercisePreview
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        className="absolute inset-0 animate-pulse bg-[#121822]"
-        aria-hidden="true"
-      />
-    ),
-  }
-);
+import { LazyLottieExercisePreview } from "./LazyLottieExercisePreview";
 
 type MotionKind = "squat" | "bench" | "deadlift" | "push-up" | "curl";
 
@@ -304,7 +288,7 @@ export function ExerciseGuide({
               compact ? "aspect-video" : "aspect-[5/4]"
             }`}
           >
-            <LottieExercisePreview
+            <LazyLottieExercisePreview
               src={lottieAnimationUrl}
               fallbackSrc={animationUrl}
               alt={`انیمیشن ${resolvedEnglishName || exerciseName}`}

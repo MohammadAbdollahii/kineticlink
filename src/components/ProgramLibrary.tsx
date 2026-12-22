@@ -47,6 +47,8 @@ import type {
 } from "@/lib/types";
 import { exerciseVideoSearchUrl } from "@/lib/exercise-utils";
 import { getExerciseAnimationUrl } from "@/lib/exercise-animations";
+import { getExerciseLottieAnimationUrl } from "@/lib/exercise-lottie-animations";
+import { LazyLottieExercisePreview } from "./LazyLottieExercisePreview";
 
 type DraftExercise = ProgramTemplateDraftExercise;
 type DraftDay = ProgramTemplateDraftDay;
@@ -202,6 +204,12 @@ export function ProgramLibrary({
     : undefined;
   const activeAnimationUrl = activeExercise
     ? getExerciseAnimationUrl(activeLibraryExercise?.englishName, activeExercise.name)
+    : null;
+  const activeLottieAnimationUrl = activeExercise
+    ? getExerciseLottieAnimationUrl(
+        activeLibraryExercise?.englishName,
+        activeExercise.name
+      )
     : null;
   const activePreviewVideoUrl = activeExercise
     ? activeExercise.videoUrl !== null && activeExercise.videoUrl !== undefined
@@ -996,7 +1004,9 @@ export function ProgramLibrary({
                       )
                     ) : (
                       <div className="p-2">
-                        {activeAnimationUrl || activeLibraryExercise?.instructions ? (
+                        {activeLottieAnimationUrl ||
+                        activeAnimationUrl ||
+                        activeLibraryExercise?.instructions ? (
                           <ExerciseGuide
                             exerciseName={activeExercise.name}
                             englishName={activeLibraryExercise?.englishName}
@@ -1273,6 +1283,10 @@ export function ProgramLibrary({
                         exerciseLibraryItem?.englishName,
                         exercise.name
                       );
+                      const lottieAnimationUrl = getExerciseLottieAnimationUrl(
+                        exerciseLibraryItem?.englishName,
+                        exercise.name
+                      );
 
                       return (
                         <div
@@ -1294,8 +1308,14 @@ export function ProgramLibrary({
                             {exerciseIndex + 1}
                           </span>
                           {exercise.name.trim() && (
-                            <div className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#2B3547] bg-[#0E131B] sm:h-16 sm:w-20">
-                              {animationUrl ? (
+                            <div className="relative flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#2B3547] bg-[#0E131B] sm:h-16 sm:w-20">
+                              {lottieAnimationUrl ? (
+                                <LazyLottieExercisePreview
+                                  src={lottieAnimationUrl}
+                                  fallbackSrc={animationUrl}
+                                  alt={`پیش‌نمایش ${exercise.name}`}
+                                />
+                              ) : animationUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
                                 <img
                                   src={animationUrl}
