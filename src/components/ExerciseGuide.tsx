@@ -241,11 +241,13 @@ export function ExerciseGuide({
   englishName,
   instructions,
   library,
+  compact = false,
 }: {
   exerciseName: string;
   englishName?: string | null;
   instructions?: string | null;
   library?: LibraryExercise[];
+  compact?: boolean;
 }) {
   const normalizedName = normalizeExerciseName(exerciseName);
   const libraryExercise = library?.find(
@@ -258,7 +260,11 @@ export function ExerciseGuide({
   if (!animationUrl && !motion && !resolvedInstructions) return null;
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-[#263143] bg-[#0E131B] p-3">
+    <div
+      className={`flex flex-col rounded-xl border border-[#263143] bg-[#0E131B] ${
+        compact ? "gap-1.5 p-2" : "gap-2 p-3"
+      }`}
+    >
       {animationUrl ? (
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
@@ -273,13 +279,15 @@ export function ExerciseGuide({
             <img
               src={animationUrl}
               alt={`انیمیشن سه‌بعدی ${resolvedEnglishName || exerciseName} با نمایش عضلات هدف`}
-              className="block aspect-[5/4] w-full bg-[#121822] object-contain"
+              className={`block ${compact ? "aspect-video" : "aspect-[5/4]"} w-full bg-[#121822] object-contain`}
               loading="lazy"
             />
           </div>
-          <p className="mt-2 text-[9px] leading-relaxed text-[#738096]">
-            عضلات هدف هر حرکت با رنگ زرد درخشان مشخص شده‌اند.
-          </p>
+          {!compact && (
+            <p className="mt-2 text-[9px] leading-relaxed text-[#738096]">
+              عضلات هدف هر حرکت با رنگ زرد درخشان مشخص شده‌اند.
+            </p>
+          )}
         </div>
       ) : motion ? (
         <div>
@@ -293,7 +301,7 @@ export function ExerciseGuide({
             <div className="pointer-events-none absolute inset-0 opacity-30" style={{ backgroundImage: "linear-gradient(rgba(132,153,182,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(132,153,182,.07) 1px, transparent 1px)", backgroundSize: "24px 24px" }} />
             <svg
               viewBox="0 0 360 190"
-              className="relative block h-44 w-full"
+              className={`relative block ${compact ? "h-36" : "h-44"} w-full`}
               role="img"
               aria-label={`انیمیشن شماتیک حرکت ${exerciseName}`}
             >
@@ -305,7 +313,9 @@ export function ExerciseGuide({
             </div>
           </div>
           <p className="mt-2 text-[9px] leading-relaxed text-[#738096]">
-            تصویر شماتیک فقط مسیر کلی حرکت را نشان می‌دهد؛ وزنه و دامنه را با راهنمایی مربی و بدون درد انتخاب کن.
+            {compact
+              ? "حرکت را کنترل‌شده و در دامنهٔ بدون درد انجام بده."
+              : "تصویر شماتیک فقط مسیر کلی حرکت را نشان می‌دهد؛ وزنه و دامنه را با راهنمایی مربی و بدون درد انتخاب کن."}
           </p>
         </div>
       ) : null}
