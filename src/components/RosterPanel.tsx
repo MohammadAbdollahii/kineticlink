@@ -73,6 +73,8 @@ export function RosterPanel({
 
   const myConnections = connections.filter((c) => c.coachId === viewer.id);
   const pending = myConnections.filter((c) => c.status === "pending");
+  const incomingRequests = pending.filter((c) => c.requestedBy === "athlete");
+  const sentRequests = pending.filter((c) => c.requestedBy === "coach");
   const active = myConnections.filter((c) => c.status === "active");
 
   const athletes = users.filter(
@@ -149,18 +151,18 @@ export function RosterPanel({
         }
       />
 
-      {/* درخواست‌های در انتظار */}
-      {pending.length > 0 && (
+      {/* درخواست‌های شاگردان؛ فقط مربی می‌تواند درخواست شاگرد را بپذیرد. */}
+      {incomingRequests.length > 0 && (
         <Panel className="p-5 flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#FF7A2F] animate-pulse" />
             <h3 className="text-sm font-extrabold text-white">
-              درخواست‌های همکاری
+              درخواست‌های همکاری دریافتی
             </h3>
           </div>
 
           <div className="flex flex-col gap-2.5">
-            {pending.map((c) => {
+            {incomingRequests.map((c) => {
               const athlete = userById.get(c.athleteId);
               if (!athlete) return null;
               return (
@@ -209,6 +211,42 @@ export function RosterPanel({
                       رد
                     </Button>
                   </div>
+                </div>
+              );
+            })}
+          </div>
+        </Panel>
+      )}
+
+      {sentRequests.length > 0 && (
+        <Panel className="p-5 flex flex-col gap-3">
+          <h3 className="text-sm font-extrabold text-white">
+            درخواست‌های ارسال‌شده — منتظر پاسخ ورزشکار
+          </h3>
+          <div className="flex flex-col gap-2.5">
+            {sentRequests.map((c) => {
+              const athlete = userById.get(c.athleteId);
+              if (!athlete) return null;
+              return (
+                <div
+                  key={c.id}
+                  className="bg-[#0E131B] border border-[#262F40] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3"
+                >
+                  <Avatar name={athlete.name} color={athlete.avatarColor} />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-extrabold text-white truncate">
+                      {athlete.name}
+                    </div>
+                    <div className="text-[11px] text-[#8C97A8] truncate mt-0.5">
+                      @{athlete.handle}
+                    </div>
+                    {c.note && (
+                      <p className="text-xs text-[#C7D0DE] mt-2 leading-relaxed">
+                        «{c.note}»
+                      </p>
+                    )}
+                  </div>
+                  <Pill tone="orange">در انتظار پذیرش ورزشکار</Pill>
                 </div>
               );
             })}

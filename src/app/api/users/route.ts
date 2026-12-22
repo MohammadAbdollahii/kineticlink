@@ -14,8 +14,10 @@ import {
   exerciseLibrary,
 } from "@/db/schema";
 import { asc, desc, eq, sql } from "drizzle-orm";
+import { hashPassword, toPublicUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
 
 export async function GET() {
   try {
@@ -59,7 +61,7 @@ export async function GET() {
     }));
 
     return NextResponse.json({
-      users: allUsers,
+      users: allUsers.map(toPublicUser),
       connections: allConnections,
       templates,
       assignments: allAssignments,
@@ -119,6 +121,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const password = typeof body.password === "string" ? body.password : "";
+    if (password.length < 8 || password.length > 128) {
+      return NextResponse.json(
+        { error: "رمز عبور باید بین ۸ تا ۱۲۸ نویسه باشد." },
+        { status: 400 }
+      );
+    }
+
     await ensureSchema();
     const existing = await db
       .select({ id: users.id })
@@ -139,6 +149,7 @@ export async function POST(req: NextRequest) {
         role,
         name,
         handle,
+        passwordHash: await hashPassword(password),
         phone: optionalText(body.phone),
         gymName: role === "coach" ? optionalText(body.gymName) : null,
         specialty: optionalText(body.specialty),
@@ -146,7 +157,7 @@ export async function POST(req: NextRequest) {
       })
       .returning();
 
-    return NextResponse.json({ user }, { status: 201 });
+    return NextResponse.json({ user: toPublicUser(user) }, { status: 201 });
   } catch (error) {
     if (isPostgresErrorCode(error, "23505")) {
       return NextResponse.json(
@@ -220,7 +231,7 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({ user });
+    return NextResponse.json({ user: toPublicUser(user) });
   } catch (error) {
     console.error("PATCH /api/users error:", error);
     return NextResponse.json(

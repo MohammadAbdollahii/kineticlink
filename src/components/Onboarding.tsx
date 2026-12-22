@@ -6,12 +6,13 @@ import {
   MessageSquare,
   Library,
   ClipboardList,
-  ArrowLeft,
   UserPlus,
   LogIn,
+  Eye,
+  EyeOff,
 } from "lucide-react";
-import { Avatar, Button, Field, Pill, inputClass } from "./ui";
-import type { Role, User } from "@/lib/types";
+import { Button, Field, inputClass } from "./ui";
+import type { Role } from "@/lib/types";
 
 const HERO_IMAGE =
   "https://images.pexels.com/photos/3912944/pexels-photo-3912944.jpeg?auto=compress&cs=tinysrgb&fit=crop&h=1200&w=800";
@@ -34,16 +35,12 @@ const FEATURES = [
   },
 ];
 
-export function Onboarding({
-  users,
-  onLogin,
-  onRegister,
-}: {
-  users: User[];
-  onLogin: (user: User, selectedRole: Role) => boolean;
+export function Onboarding({ onLogin, onRegister }: {
+  onLogin: (payload: { handle: string; password: string; role: Role }) => Promise<void>;
   onRegister: (payload: {
     name: string;
     handle: string;
+    password: string;
     role: Role;
     phone: string;
     specialty: string;
@@ -54,27 +51,38 @@ export function Onboarding({
   const [mode, setMode] = useState<"login" | "register">("login");
   const [name, setName] = useState("");
   const [handle, setHandle] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loginHandle, setLoginHandle] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [phone, setPhone] = useState("");
   const [specialty, setSpecialty] = useState("");
   const [gymName, setGymName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const candidates = users.filter((u) => u.role === role);
-
-  const submitLogin = (user: User) => {
-    if (user.role !== role) {
-      setError(
-        user.role === "coach"
-          ? "این حساب مربی است؛ برای ورود تب مربی را انتخاب کن."
-          : "این حساب ورزشکار است؛ برای ورود تب ورزشکار را انتخاب کن."
-      );
+  const submitLogin = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setError("");
+    if (!loginHandle.trim() || !loginPassword) {
+      setError("نام کاربری و رمز عبور را وارد کن.");
       return;
     }
 
-    setError("");
-    if (!onLogin(user, role)) {
-      setError("نوع حساب با نقش انتخاب‌شده مطابقت ندارد.");
+    setBusy(true);
+    try {
+      await onLogin({
+        handle: loginHandle.trim(),
+        password: loginPassword,
+        role,
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "ورود ناموفق بود.");
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -85,11 +93,20 @@ export function Onboarding({
       setError("نام و نام کاربری الزامی است.");
       return;
     }
+    if (password.length < 8 || password.length > 128) {
+      setError("رمز عبور باید بین ۸ تا ۱۲۸ نویسه باشد.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("رمز عبور و تکرار آن یکسان نیستند.");
+      return;
+    }
     setBusy(true);
     try {
       await onRegister({
         name: name.trim(),
         handle: handle.trim(),
+        password,
         role,
         phone,
         specialty,
@@ -251,47 +268,49 @@ export function Onboarding({
           )}
 
           {mode === "login" ? (
-            <div className="flex flex-col gap-3">
+            <form
+              onSubmit={submitLogin}
+              className="flex flex-col gap-4"
+            >
               <div className="text-xs font-bold text-[#8C97A8]">
-                {role === "coach" ? "مربیان" : "ورزشکاران"} نمونه — با یک
-                کلیک وارد شو:
+                ورود {role === "coach" ? "مربی" : "ورزشکار"} با نام کاربری و رمز عبور
               </div>
 
-              <div className="flex flex-col gap-2">
-                {candidates.length === 0 ? (
-                  <div className="rounded-2xl border border-[#212937] bg-[#141922] px-4 py-5 text-center text-xs text-[#8C97A8]">
-                    حسابی برای این نقش پیدا نشد. برای ساخت حساب جدید، تب ثبت‌نام را انتخاب کن.
-                  </div>
-                ) : (
-                  candidates.map((u) => (
-                    <button
-                      key={u.id}
-                      type="button"
-                      onClick={() => submitLogin(u)}
-                      className="flex items-center gap-3 bg-[#141922] hover:bg-[#1B2230] border border-[#212937] hover:border-[#D7FF3E]/50 rounded-2xl p-3.5 text-start transition group"
-                    >
-                      <Avatar name={u.name} color={u.avatarColor} />
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-extrabold text-white truncate">
-                          {u.name}
-                        </div>
-                        <div className="text-[11px] text-[#8C97A8] truncate">
-                          {u.specialty || `@${u.handle}`}
-                        </div>
-                      </div>
-                      <ArrowLeft className="w-4 h-4 text-[#5B6577] group-hover:text-[#D7FF3E] transition shrink-0" />
-                    </button>
-                  ))
-                )}
-              </div>
+              <Field label="نام کاربری">
+                <input
+                  value={loginHandle}
+                  onChange={(e) => setLoginHandle(e.target.value)}
+                  placeholder="نام کاربری حساب"
+                  autoComplete="username"
+                  dir="rtl"
+                  className={`${inputClass} font-mono text-right`}
+                />
+              </Field>
 
-              <div className="flex items-center gap-2 pt-1">
-                <Pill tone="volt">بدون رمز عبور</Pill>
-                <span className="text-[11px] text-[#6B7688]">
-                  نسخه نمایشی — حساب واقعی در دیتابیس ساخته می‌شود
-                </span>
-              </div>
-            </div>
+              <PasswordInputField
+                id="login-password"
+                label="رمز عبور"
+                value={loginPassword}
+                onChange={setLoginPassword}
+                visible={showLoginPassword}
+                onToggle={() => setShowLoginPassword((visible) => !visible)}
+                placeholder="رمز عبور حساب"
+                autoComplete="current-password"
+              />
+
+              <Button
+                type="submit"
+                disabled={busy || !loginHandle.trim() || !loginPassword}
+                className="w-full"
+              >
+                <LogIn className="w-4 h-4" />
+                ورود
+              </Button>
+
+              <p className="text-[11px] leading-relaxed text-[#6B7688]">
+                ورود با نام کاربری و رمز عبوری انجام می‌شود که هنگام ساخت حساب انتخاب کرده‌ای.
+              </p>
+            </form>
           ) : (
             <form onSubmit={submitRegister} className="flex flex-col gap-4">
               <Field label="نام و نام خانوادگی">
@@ -321,6 +340,30 @@ export function Onboarding({
                   />
                 </Field>
               </div>
+
+              <PasswordInputField
+                id="register-password"
+                label="رمز عبور"
+                value={password}
+                onChange={setPassword}
+                visible={showPassword}
+                onToggle={() => setShowPassword((visible) => !visible)}
+                placeholder="حداقل ۸ نویسه"
+                autoComplete="new-password"
+              />
+
+              <PasswordInputField
+                id="confirm-password"
+                label="تأیید رمز عبور"
+                value={confirmPassword}
+                onChange={setConfirmPassword}
+                visible={showConfirmPassword}
+                onToggle={() =>
+                  setShowConfirmPassword((visible) => !visible)
+                }
+                placeholder="رمز عبور را دوباره وارد کن"
+                autoComplete="new-password"
+              />
 
               {role === "coach" ? (
                 <>
@@ -368,6 +411,63 @@ export function Onboarding({
             </form>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+function PasswordInputField({
+  id,
+  label,
+  value,
+  onChange,
+  visible,
+  onToggle,
+  placeholder,
+  autoComplete,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  visible: boolean;
+  onToggle: () => void;
+  placeholder: string;
+  autoComplete: "current-password" | "new-password";
+}) {
+  const visibilityLabel = visible ? "مخفی کردن رمز عبور" : "نمایش رمز عبور";
+
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="text-[11px] font-bold text-[#8C97A8]">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          id={id}
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          placeholder={placeholder}
+          autoComplete={autoComplete}
+          dir="rtl"
+          className={`${inputClass} pe-11 font-mono text-right`}
+        />
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={visibilityLabel}
+          aria-controls={id}
+          aria-pressed={visible}
+          title={visibilityLabel}
+          className="absolute end-3 top-1/2 -translate-y-1/2 p-1 text-[#8C97A8] transition hover:text-[#D7FF3E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D7FF3E] rounded-md"
+        >
+          {visible ? (
+            <EyeOff className="w-4 h-4" aria-hidden="true" />
+          ) : (
+            <Eye className="w-4 h-4" aria-hidden="true" />
+          )}
+        </button>
       </div>
     </div>
   );

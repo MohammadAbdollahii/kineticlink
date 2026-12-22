@@ -58,6 +58,8 @@ export function CoachesPanel({
   const userById = useMemo(() => new Map(users.map((u) => [u.id, u])), [users]);
   const myConnections = connections.filter((c) => c.athleteId === viewer.id);
   const pending = myConnections.filter((c) => c.status === "pending");
+  const incomingRequests = pending.filter((c) => c.requestedBy === "coach");
+  const sentRequests = pending.filter((c) => c.requestedBy === "athlete");
   const active = myConnections.filter((c) => c.status === "active");
 
   const connectedCoachIds = new Set(myConnections.map((c) => c.coachId));
@@ -110,16 +112,16 @@ export function CoachesPanel({
         }
       />
 
-      {/* درخواست‌های دریافتی از مربیان */}
-      {pending.length > 0 && (
+      {/* درخواست‌های دریافتی از مربیان؛ فقط مربی می‌تواند درخواست شاگرد را بپذیرد. */}
+      {incomingRequests.length > 0 && (
         <Panel className="p-5 flex flex-col gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#FF7A2F] animate-pulse" />
             <h3 className="text-sm font-extrabold text-white">
-              درخواست‌های همکاری دریافتی
+              درخواست‌های دریافتی از مربیان
             </h3>
           </div>
-          {pending.map((c) => {
+          {incomingRequests.map((c) => {
             const coach = userById.get(c.coachId);
             if (!coach) return null;
             return (
@@ -155,6 +157,40 @@ export function CoachesPanel({
                     رد
                   </Button>
                 </div>
+              </div>
+            );
+          })}
+        </Panel>
+      )}
+
+      {sentRequests.length > 0 && (
+        <Panel className="p-5 flex flex-col gap-3">
+          <h3 className="text-sm font-extrabold text-white">
+            درخواست‌های ارسال‌شده — منتظر پاسخ مربی
+          </h3>
+          {sentRequests.map((c) => {
+            const coach = userById.get(c.coachId);
+            if (!coach) return null;
+            return (
+              <div
+                key={c.id}
+                className="bg-[#0E131B] border border-[#262F40] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3"
+              >
+                <Avatar name={coach.name} color={coach.avatarColor} />
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-extrabold text-white truncate">
+                    {coach.name}
+                  </div>
+                  <div className="text-[11px] text-[#8C97A8] truncate mt-0.5">
+                    {coach.specialty || coach.gymName || "مربی"}
+                  </div>
+                  {c.note && (
+                    <p className="text-xs text-[#C7D0DE] mt-2 leading-relaxed">
+                      «{c.note}»
+                    </p>
+                  )}
+                </div>
+                <Pill tone="orange">در انتظار پذیرش مربی</Pill>
               </div>
             );
           })}
