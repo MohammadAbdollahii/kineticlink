@@ -743,10 +743,13 @@ export function ProgramLibrary({
         <div className="-m-5 flex flex-col">
           <div
             dir="ltr"
-            className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+            className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-5"
           >
-            <section dir="rtl" className="flex min-w-0 flex-col gap-4 p-4 sm:p-6">
-              <div className="rounded-3xl border border-[#283345] bg-[radial-gradient(ellipse_at_100%_0%,rgba(215,255,62,0.09),transparent_48%),linear-gradient(145deg,#171F2C,#111720)] p-4 sm:p-5">
+            <section
+              dir="rtl"
+              className="flex h-full min-w-0 flex-col gap-4 rounded-3xl border border-[#283345] bg-[radial-gradient(ellipse_at_100%_0%,rgba(215,255,62,0.09),transparent_48%),linear-gradient(145deg,#171F2C,#111720)] p-4 sm:p-5"
+            >
+              <div className="flex flex-1 flex-col">
                 <div className="mb-4 flex items-center gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#8B78FF]/25 bg-[#8B78FF]/[0.09] text-[#A99BFF]">
                     <Target className="h-5 w-5" />
@@ -851,7 +854,7 @@ export function ProgramLibrary({
 
             <aside
               dir="rtl"
-              className="flex min-w-0 flex-col gap-4 border-t border-[#263143] bg-[#0F141C] p-4 sm:p-6 lg:border-l lg:border-t-0"
+              className="flex h-full min-w-0 flex-col gap-4 self-stretch rounded-3xl border border-[#263143] bg-[#0F141C] p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -894,29 +897,6 @@ export function ProgramLibrary({
                   </button>
                 </div>
               </div>
-
-              {activeExercise && (
-                <Field label="نام حرکت یا انتخاب از کتابخانه">
-                  <ExercisePicker
-                    value={activeExercise.name}
-                    exercises={library}
-                    coachId={viewer.id}
-                    videoUrl={activeExercise.videoUrl}
-                    showGuide={false}
-                    onChange={(name, selectedExercise) =>
-                      updateExercise(
-                        activeExerciseSelection.dayIndex,
-                        activeExerciseSelection.exerciseIndex,
-                        {
-                          name,
-                          videoUrl: selectedExercise?.videoUrl || null,
-                        }
-                      )
-                    }
-                    onCreateExercise={onCreateExercise}
-                  />
-                </Field>
-              )}
 
               {activeExercise?.name.trim() ? (
                 <>
@@ -1267,52 +1247,77 @@ export function ProgramLibrary({
                           >
                             {exerciseIndex + 1}
                           </span>
-                          <div className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#2B3547] bg-[#0E131B] sm:h-16 sm:w-20">
-                            {animationUrl ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={animationUrl}
-                                alt={`پیش‌نمایش ${exercise.name || "حرکت"}`}
-                                className="h-full w-full object-contain"
-                                loading="lazy"
+                          {exercise.name.trim() && (
+                            <div className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-[#2B3547] bg-[#0E131B] sm:h-16 sm:w-20">
+                              {animationUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={animationUrl}
+                                  alt={`پیش‌نمایش ${exercise.name}`}
+                                  className="h-full w-full object-contain"
+                                  loading="lazy"
+                                />
+                              ) : (
+                                <Dumbbell className="h-5 w-5 text-[#69768A]" />
+                              )}
+                            </div>
+                          )}
+                          {isActive ? (
+                            <div dir="rtl" className="min-w-0 flex-1">
+                              <ExercisePicker
+                                value={exercise.name}
+                                exercises={library}
+                                coachId={viewer.id}
+                                videoUrl={exercise.videoUrl}
+                                showGuide={false}
+                                autoOpen={!exercise.name.trim()}
+                                onChange={(name, selectedExercise) => {
+                                  setActiveExerciseSelection({ dayIndex, exerciseIndex });
+                                  updateExercise(dayIndex, exerciseIndex, {
+                                    name,
+                                    videoUrl: selectedExercise?.videoUrl || null,
+                                  });
+                                }}
+                                onCreateExercise={onCreateExercise}
                               />
-                            ) : (
-                              <Dumbbell className="h-5 w-5 text-[#69768A]" />
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            dir="rtl"
-                            onClick={() =>
-                              setActiveExerciseSelection({ dayIndex, exerciseIndex })
-                            }
-                            aria-pressed={isActive}
-                            className="min-w-0 flex-1 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D7FF3E]/40"
-                          >
-                            <span className="block truncate text-xs font-extrabold text-white">
-                              {exercise.name.trim() || "حرکت جدید — برای انتخاب کلیک کن"}
-                            </span>
-                            <span className="mt-1 block truncate text-[10px] text-[#8895A8]">
-                              {exercise.sets} ست <span className="text-[#526075">·</span> {exercise.reps || "—"} تکرار <span className="text-[#526075">·</span> {exercise.restSec} ثانیه استراحت
-                            </span>
-                            {exercise.note && (
-                              <span className="mt-1 block truncate text-[9px] text-[#68768B]">
-                                نکته: {exercise.note}
-                              </span>
-                            )}
-                          </button>
-                          <div className="flex shrink-0 items-center gap-1">
+                            </div>
+                          ) : (
                             <button
                               type="button"
+                              dir="rtl"
                               onClick={() =>
                                 setActiveExerciseSelection({ dayIndex, exerciseIndex })
                               }
-                              aria-label={`ویرایش تنظیمات حرکت ${exerciseIndex + 1}`}
-                              className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-[#2E394B] bg-[#1A2230] px-2 text-[9px] font-extrabold text-[#C1CAD7] transition hover:border-[#D7FF3E]/35 hover:text-[#D7FF3E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D7FF3E]/40 sm:px-2.5"
+                              aria-pressed={isActive}
+                              className="min-w-0 flex-1 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D7FF3E]/40"
                             >
-                              <Pencil className="h-3 w-3" />
-                              <span className="hidden sm:inline">ویرایش</span>
+                              <span className="block truncate text-xs font-extrabold text-white">
+                                {exercise.name.trim() || "حرکت جدید — برای انتخاب کلیک کن"}
+                              </span>
+                              <span className="mt-1 block truncate text-[10px] text-[#8895A8]">
+                                {exercise.sets} ست <span className="text-[#526075">·</span> {exercise.reps || "—"} تکرار <span className="text-[#526075">·</span> {exercise.restSec} ثانیه استراحت
+                              </span>
+                              {exercise.note && (
+                                <span className="mt-1 block truncate text-[9px] text-[#68768B]">
+                                  نکته: {exercise.note}
+                                </span>
+                              )}
                             </button>
+                          )}
+                          <div className="flex shrink-0 items-center gap-1">
+                            {exercise.name.trim() && !isActive && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setActiveExerciseSelection({ dayIndex, exerciseIndex })
+                                }
+                                aria-label={`ویرایش تنظیمات حرکت ${exerciseIndex + 1}`}
+                                className="inline-flex h-8 items-center justify-center gap-1 rounded-lg border border-[#2E394B] bg-[#1A2230] px-2 text-[9px] font-extrabold text-[#C1CAD7] transition hover:border-[#D7FF3E]/35 hover:text-[#D7FF3E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D7FF3E]/40 sm:px-2.5"
+                              >
+                                <Pencil className="h-3 w-3" />
+                                <span className="hidden sm:inline">ویرایش</span>
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() => {
