@@ -1,5 +1,6 @@
-// Curated English-name/alias matches from Open Exercise Illustrations (CC0 1.0).
-// Dataset images are cross-faded start/mid/end frames; target muscles come from its metadata.
+// Curated illustration matches from the CC0 and RepDB sources.
+// RepDB assets are kept separate in a curated manifest so their licensing/provenance stays explicit.
+import { REPDB_EXERCISE_ILLUSTRATIONS } from "./repdb-exercise-illustrations";
 
 export interface ExerciseIllustrationFrame {
   position: string;
@@ -14,9 +15,11 @@ export interface ExerciseIllustration {
   frames: ExerciseIllustrationFrame[];
   primaryMuscles: string[];
   secondaryMuscles: string[];
+  /** Omitted for the CC0 collection; present for RepDB free-tier artwork. */
+  source?: "repdb";
 }
 
-export const EXERCISE_ILLUSTRATIONS: ExerciseIllustration[] = [
+const OPEN_EXERCISE_ILLUSTRATIONS: ExerciseIllustration[] = [
   {
     "englishName": "Barbell Bench Press",
     "localName": "پرس سینه هالتر",
@@ -2028,23 +2031,54 @@ export const EXERCISE_ILLUSTRATIONS: ExerciseIllustration[] = [
   }
 ];
 
+export const EXERCISE_ILLUSTRATIONS: ExerciseIllustration[] = [
+  ...OPEN_EXERCISE_ILLUSTRATIONS,
+  ...REPDB_EXERCISE_ILLUSTRATIONS,
+];
+
 const MUSCLE_LABELS: Record<string, string> = {
+  abductors: "دورکننده‌های ران",
+  adductors: "نزدیک‌کننده‌های ران",
+  anterior_deltoid: "سرشانهٔ جلویی",
   back: "پشت میانی",
+  biceps_brachii: "جلو بازو",
+  brachialis: "براکیالیس",
   biceps: "جلو بازو",
   calves: "ساق",
   chest: "سینه",
   core: "میان‌تنه",
+  erector_spinae: "راست‌کننده‌های ستون فقرات",
+  forearm_extensors: "بازکننده‌های ساعد",
+  forearm_flexors: "خم‌کننده‌های ساعد",
   forearms: "ساعد",
+  gastrocnemius: "ساق (دوقلو)",
+  gluteus_maximus: "سرینی بزرگ",
+  gluteus_medius: "سرینی میانی",
   glutes: "باسن",
   hamstrings: "همسترینگ",
+  hip_flexors: "خم‌کننده‌های لگن",
+  infraspinatus_teres_minor: "روتاتور کاف",
   lats: "زیربغل",
+  lateral_deltoid: "سرشانهٔ میانی",
+  latissimus_dorsi: "زیربغل",
   lower_back: "پشت پایین",
   obliques: "مورب شکمی",
+  pectoralis_major: "سینه",
+  posterior_deltoid: "سرشانهٔ پشتی",
   quads: "چهارسر ران",
+  quadriceps: "چهارسر ران",
+  rectus_abdominis: "راست شکمی",
+  rhomboids: "لوزی‌های پشت",
+  serratus_anterior: "دندانه‌ای قدامی",
   shoulders: "سرشانه",
+  soleus: "نعلی",
   tibialis: "جلوی ساق",
+  tibialis_anterior: "جلوی ساق",
+  trapezius: "کول",
   traps: "کول",
+  transverse_abdominis: "عرضی شکم",
   triceps: "پشت بازو",
+  triceps_brachii: "پشت بازو",
 };
 
 function normalizeExerciseName(value: string): string {

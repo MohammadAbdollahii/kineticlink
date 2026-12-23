@@ -1303,6 +1303,7 @@ export function ProgramLibrary({
                                   fallbackSrc={animationUrl}
                                   alt={`پیش‌نمایش ${exercise.name}`}
                                   showToggle={false}
+                                  showAttribution={false}
                                 />
                               ) : (
                                 <Dumbbell className="h-5 w-5 text-[#69768A]" />
