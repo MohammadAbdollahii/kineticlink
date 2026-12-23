@@ -1,0 +1,370 @@
+import { EXERCISE_ANIMATIONS } from "./exercise-animations";
+import type { ExerciseIllustration } from "./exercise-illustrations";
+
+// Visually reviewed matches from RepDB's free-tier images/flat/ directory only.
+// Do not add premium-samples assets or infer matches from name similarity alone.
+type RepDbFramePosition = "start" | "peak" | "main";
+
+type RepDbMatch = {
+  englishName: string;
+  sourceId: string;
+  sourceName: string;
+  positions: RepDbFramePosition[];
+  primaryMuscles: string[];
+  secondaryMuscles: string[];
+};
+
+const REPDB_MATCHES: RepDbMatch[] = [
+  {
+    englishName: "Incline Barbell Bench Press",
+    sourceId: "incline-bench-press",
+    sourceName: "Incline Barbell Bench Press",
+    positions: ["start", "peak"],
+    primaryMuscles: ["pectoralis_major"],
+    secondaryMuscles: ["anterior_deltoid", "triceps_brachii"],
+  },
+  {
+    englishName: "Decline Barbell Bench Press",
+    sourceId: "decline-bench-press-barbell",
+    sourceName: "Decline Barbell Bench Press",
+    positions: ["start", "peak"],
+    primaryMuscles: ["pectoralis_major"],
+    secondaryMuscles: ["anterior_deltoid", "triceps_brachii"],
+  },
+  {
+    englishName: "Bent-Over Barbell Row",
+    sourceId: "barbell-row",
+    sourceName: "Bent-Over Barbell Row",
+    positions: ["start", "peak"],
+    primaryMuscles: ["latissimus_dorsi", "rhomboids"],
+    secondaryMuscles: ["biceps_brachii", "posterior_deltoid"],
+  },
+  {
+    englishName: "Single-Arm Dumbbell Row",
+    sourceId: "single-arm-db-row",
+    sourceName: "Single-Arm Dumbbell Row",
+    positions: ["start", "peak"],
+    primaryMuscles: ["latissimus_dorsi", "rhomboids"],
+    secondaryMuscles: ["biceps_brachii", "posterior_deltoid"],
+  },
+  {
+    englishName: "Seated Dumbbell Shoulder Press",
+    sourceId: "seated-db-press",
+    sourceName: "Seated Dumbbell Shoulder Press",
+    positions: ["start", "peak"],
+    primaryMuscles: ["anterior_deltoid", "lateral_deltoid"],
+    secondaryMuscles: ["trapezius", "triceps_brachii"],
+  },
+  {
+    englishName: "Dumbbell Lateral Raise",
+    sourceId: "lateral-raise",
+    sourceName: "Dumbbell Lateral Raise",
+    positions: ["start", "peak"],
+    primaryMuscles: ["lateral_deltoid"],
+    secondaryMuscles: ["anterior_deltoid"],
+  },
+  {
+    englishName: "Dumbbell Front Raise",
+    sourceId: "dumbbell-front-raise",
+    sourceName: "Dumbbell Front Raise",
+    positions: ["start", "peak"],
+    primaryMuscles: ["anterior_deltoid"],
+    secondaryMuscles: ["lateral_deltoid"],
+  },
+  {
+    englishName: "Dumbbell Reverse Fly",
+    sourceId: "dumbbell-reverse-fly",
+    sourceName: "Dumbbell Reverse Fly",
+    positions: ["start", "peak"],
+    primaryMuscles: ["posterior_deltoid"],
+    secondaryMuscles: ["rhomboids", "trapezius"],
+  },
+  {
+    englishName: "Cable Face Pull",
+    sourceId: "face-pull",
+    sourceName: "Cable Face Pull",
+    positions: ["start", "peak"],
+    primaryMuscles: ["posterior_deltoid", "rhomboids"],
+    secondaryMuscles: ["trapezius"],
+  },
+  {
+    englishName: "Dumbbell Hammer Curl",
+    sourceId: "hammer-curl",
+    sourceName: "Dumbbell Hammer Curl",
+    positions: ["start", "peak"],
+    primaryMuscles: ["biceps_brachii", "brachialis"],
+    secondaryMuscles: ["forearm_flexors"],
+  },
+  {
+    englishName: "Banded Clamshell",
+    sourceId: "banded-clamshell",
+    sourceName: "Banded Clamshell",
+    positions: ["start", "peak"],
+    primaryMuscles: ["gluteus_medius"],
+    secondaryMuscles: ["gluteus_maximus"],
+  },
+  {
+    englishName: "World's Greatest Stretch",
+    sourceId: "worlds-greatest-stretch",
+    sourceName: "World's Greatest Stretch",
+    positions: ["start", "peak"],
+    primaryMuscles: ["hamstrings", "hip_flexors"],
+    secondaryMuscles: ["adductors", "gluteus_maximus", "obliques"],
+  },
+  {
+    englishName: "Deep Squat Hold",
+    sourceId: "deep-squat-hold",
+    sourceName: "Deep Squat Hold",
+    positions: ["main"],
+    primaryMuscles: ["gluteus_maximus", "quadriceps"],
+    secondaryMuscles: ["adductors", "erector_spinae", "hamstrings", "soleus"],
+  },
+  {
+    englishName: "High Cable Crossover",
+    sourceId: "cable-fly",
+    sourceName: "Cable Fly",
+    positions: ["start", "peak"],
+    primaryMuscles: ["pectoralis_major"],
+    secondaryMuscles: ["anterior_deltoid"],
+  },
+  {
+    englishName: "Pec Deck Fly",
+    sourceId: "pec-deck",
+    sourceName: "Pec Deck",
+    positions: ["start", "peak"],
+    primaryMuscles: ["pectoralis_major"],
+    secondaryMuscles: ["anterior_deltoid", "serratus_anterior"],
+  },
+  {
+    englishName: "Chest Dip",
+    sourceId: "dips",
+    sourceName: "Chest Dips",
+    positions: ["start", "peak"],
+    primaryMuscles: ["pectoralis_major", "triceps_brachii"],
+    secondaryMuscles: ["anterior_deltoid"],
+  },
+  {
+    englishName: "Neutral-Grip Lat Pulldown",
+    sourceId: "v-bar-lat-pulldown",
+    sourceName: "V-Bar Lat Pulldown",
+    positions: ["start", "peak"],
+    primaryMuscles: ["latissimus_dorsi"],
+    secondaryMuscles: ["biceps_brachii", "rhomboids", "trapezius"],
+  },
+  {
+    englishName: "Machine Chest-Supported Row",
+    sourceId: "chest-supported-machine-row",
+    sourceName: "Chest-Supported Machine Row",
+    positions: ["start", "peak"],
+    primaryMuscles: ["latissimus_dorsi", "rhomboids"],
+    secondaryMuscles: ["biceps_brachii", "posterior_deltoid", "trapezius"],
+  },
+  {
+    englishName: "Straight-Arm Cable Pulldown",
+    sourceId: "straight-arm-pulldown",
+    sourceName: "Straight-Arm Pulldown",
+    positions: ["start", "peak"],
+    primaryMuscles: ["latissimus_dorsi"],
+    secondaryMuscles: ["posterior_deltoid", "triceps_brachii"],
+  },
+  {
+    englishName: "Standing Barbell Overhead Press",
+    sourceId: "ohp",
+    sourceName: "Barbell Overhead Press",
+    positions: ["start", "peak"],
+    primaryMuscles: ["anterior_deltoid", "lateral_deltoid"],
+    secondaryMuscles: ["trapezius", "triceps_brachii"],
+  },
+  {
+    englishName: "Single-Arm Cable Lateral Raise",
+    sourceId: "cable-lateral-raise",
+    sourceName: "Cable Lateral Raise",
+    positions: ["start", "peak"],
+    primaryMuscles: ["lateral_deltoid"],
+    secondaryMuscles: ["anterior_deltoid", "trapezius"],
+  },
+  {
+    englishName: "Single-Arm Landmine Press",
+    sourceId: "one-arm-landmine-press",
+    sourceName: "One-Arm Landmine Press",
+    positions: ["start", "peak"],
+    primaryMuscles: ["anterior_deltoid", "pectoralis_major"],
+    secondaryMuscles: ["obliques", "serratus_anterior", "triceps_brachii"],
+  },
+  {
+    englishName: "Cable Biceps Curl",
+    sourceId: "cable-curl",
+    sourceName: "Cable Curl",
+    positions: ["start", "peak"],
+    primaryMuscles: ["biceps_brachii"],
+    secondaryMuscles: ["brachialis"],
+  },
+  {
+    englishName: "Straight-Bar Triceps Pushdown",
+    sourceId: "tricep-pushdown",
+    sourceName: "Cable Tricep Pushdown",
+    positions: ["start", "peak"],
+    primaryMuscles: ["triceps_brachii"],
+    secondaryMuscles: [],
+  },
+  {
+    englishName: "Overhead Cable Triceps Extension",
+    sourceId: "cable-overhead-tricep-extension",
+    sourceName: "Cable Overhead Tricep Extension",
+    positions: ["start", "peak"],
+    primaryMuscles: ["triceps_brachii"],
+    secondaryMuscles: ["anterior_deltoid"],
+  },
+  {
+    englishName: "EZ-Bar Skull Crusher",
+    sourceId: "skull-crusher",
+    sourceName: "Skull Crusher",
+    positions: ["start", "peak"],
+    primaryMuscles: ["triceps_brachii"],
+    secondaryMuscles: [],
+  },
+  {
+    englishName: "Overhead Dumbbell Triceps Extension",
+    sourceId: "seated-dumbbell-tricep-extension",
+    sourceName: "Seated Dumbbell Tricep Extension",
+    positions: ["start", "peak"],
+    primaryMuscles: ["triceps_brachii"],
+    secondaryMuscles: ["anterior_deltoid"],
+  },
+  {
+    englishName: "Dumbbell Triceps Kickback",
+    sourceId: "tricep-kickback",
+    sourceName: "Dumbbell Tricep Kickback",
+    positions: ["start", "peak"],
+    primaryMuscles: ["triceps_brachii"],
+    secondaryMuscles: [],
+  },
+  {
+    englishName: "Single-Arm Cable Triceps Extension",
+    sourceId: "single-arm-tricep-pushdown",
+    sourceName: "Single Arm Tricep Pushdown",
+    positions: ["start", "peak"],
+    primaryMuscles: ["triceps_brachii"],
+    secondaryMuscles: ["forearm_extensors"],
+  },
+  {
+    englishName: "Single-Leg Leg Curl",
+    sourceId: "single-leg-lying-leg-curl",
+    sourceName: "Single Leg Lying Leg Curl",
+    positions: ["start", "peak"],
+    primaryMuscles: ["hamstrings"],
+    secondaryMuscles: ["gastrocnemius"],
+  },
+  {
+    englishName: "Hip Abduction Machine",
+    sourceId: "hip-abduction",
+    sourceName: "Machine Hip Abduction",
+    positions: ["start", "peak"],
+    primaryMuscles: ["gluteus_medius"],
+    secondaryMuscles: ["abductors"],
+  },
+  {
+    englishName: "Hip Adduction Machine",
+    sourceId: "hip-adduction",
+    sourceName: "Hip Adduction",
+    positions: ["start", "peak"],
+    primaryMuscles: ["adductors"],
+    secondaryMuscles: [],
+  },
+  {
+    englishName: "Glute-Focused Back Extension",
+    sourceId: "back-extension",
+    sourceName: "Back Extension",
+    positions: ["start", "peak"],
+    primaryMuscles: ["gluteus_maximus"],
+    secondaryMuscles: ["hamstrings", "erector_spinae"],
+  },
+  {
+    englishName: "Tibialis Raise",
+    sourceId: "kettlebell-tibialis-raise",
+    sourceName: "Kettlebell Tibialis Raise",
+    positions: ["start", "peak"],
+    primaryMuscles: ["tibialis_anterior"],
+    secondaryMuscles: [],
+  },
+  {
+    englishName: "Treadmill Walk or Run",
+    sourceId: "treadmill-running",
+    sourceName: "Treadmill Running",
+    positions: ["main"],
+    primaryMuscles: ["gastrocnemius", "quadriceps"],
+    secondaryMuscles: ["gluteus_maximus", "hamstrings", "hip_flexors", "soleus"],
+  },
+  {
+    englishName: "Indoor Rowing Machine",
+    sourceId: "rowing-machine",
+    sourceName: "Rowing Machine",
+    positions: ["start", "peak"],
+    primaryMuscles: ["latissimus_dorsi", "quadriceps"],
+    secondaryMuscles: ["biceps_brachii", "erector_spinae", "gluteus_maximus", "hamstrings", "rhomboids", "trapezius"],
+  },
+  {
+    englishName: "Half-Kneeling Hip Flexor Stretch",
+    sourceId: "kneeling-hip-flexor-stretch",
+    sourceName: "Kneeling Hip Flexor Stretch",
+    positions: ["main"],
+    primaryMuscles: ["hip_flexors"],
+    secondaryMuscles: ["adductors", "quadriceps"],
+  },
+  {
+    englishName: "Hamstring Stretch",
+    sourceId: "bench-hamstring-stretch",
+    sourceName: "Bench Hamstring Stretch",
+    positions: ["main"],
+    primaryMuscles: ["hamstrings"],
+    secondaryMuscles: ["erector_spinae"],
+  },
+  {
+    englishName: "Standing Quadriceps Stretch",
+    sourceId: "standing-quad-stretch",
+    sourceName: "Standing Quad Stretch",
+    positions: ["main"],
+    primaryMuscles: ["quadriceps"],
+    secondaryMuscles: ["hip_flexors"],
+  },
+  {
+    englishName: "Cat-Cow Stretch",
+    sourceId: "cat-cow",
+    sourceName: "Cat-Cow",
+    positions: ["main"],
+    primaryMuscles: ["erector_spinae", "rectus_abdominis"],
+    secondaryMuscles: ["transverse_abdominis", "trapezius"],
+  },
+  {
+    englishName: "Light Band Shoulder External Rotation",
+    sourceId: "band-shoulder-external-rotation",
+    sourceName: "Band Shoulder External Rotation",
+    positions: ["start", "peak"],
+    primaryMuscles: ["infraspinatus_teres_minor"],
+    secondaryMuscles: ["posterior_deltoid"],
+  },
+];
+
+const EXERCISE_BY_NAME = new Map(
+  EXERCISE_ANIMATIONS.map((exercise) => [exercise.englishName, exercise])
+);
+
+export const REPDB_EXERCISE_ILLUSTRATIONS: ExerciseIllustration[] = REPDB_MATCHES.map(
+  ({ englishName, sourceId, sourceName, positions, primaryMuscles, secondaryMuscles }) => {
+    const exercise = EXERCISE_BY_NAME.get(englishName);
+
+    return {
+      englishName,
+      localName: exercise?.name ?? englishName,
+      aliases: sourceName === englishName ? [] : [sourceName],
+      sourceId,
+      source: "repdb",
+      frames: positions.map((position) => ({
+        position,
+        src: `/exercise-illustrations/repdb/${sourceId}-${position}.webp`,
+      })),
+      primaryMuscles,
+      secondaryMuscles,
+    };
+  }
+);

@@ -6,6 +6,13 @@ import { EXERCISE_ANIMATIONS, EXERCISE_CATEGORIES } from "@/lib/exercise-animati
 import { EXERCISE_ILLUSTRATIONS } from "@/lib/exercise-illustrations";
 import { ExerciseMuscleLegend, ExercisePreview } from "@/components/ExercisePreview";
 
+const CC0_ILLUSTRATION_COUNT = EXERCISE_ILLUSTRATIONS.filter(
+  (illustration) => illustration.source !== "repdb"
+).length;
+const REPDB_ILLUSTRATION_COUNT = EXERCISE_ILLUSTRATIONS.filter(
+  (illustration) => illustration.source === "repdb"
+).length;
+
 export default function ExercisesGalleryPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("همه");
@@ -32,15 +39,25 @@ export default function ExercisesGalleryPage() {
             <div>
               <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#D7FF3E]/25 bg-[#D7FF3E]/10 px-3 py-1 text-xs font-bold text-[#D7FF3E]">
                 <Sparkles className="h-3.5 w-3.5" />
-                {EXERCISE_ILLUSTRATIONS.length.toLocaleString("fa-IR")} حرکت با فریم‌های تصویر CC0
+                {CC0_ILLUSTRATION_COUNT.toLocaleString("fa-IR")} حرکت CC0 · {REPDB_ILLUSTRATION_COUNT.toLocaleString("fa-IR")} حرکت RepDB
               </div>
               <h1 className="text-xl font-extrabold sm:text-2xl">کتابخانهٔ حرکات و عضلات هدف</h1>
               <p className="mt-2 text-sm leading-relaxed text-[#A9B6C8]">
-                برای حرکت‌های تطبیق‌یافته، فریم‌های شروع و پایان به‌آرامی جابه‌جا می‌شوند؛ دکمهٔ «نمای عضلات» تصویر سه‌بعدی با عضلات هدفِ زرد را نشان می‌دهد.
+                در حرکت‌های چندفریمی، وضعیت‌ها به‌آرامی جابه‌جا می‌شوند؛ دکمهٔ «نمای عضلات» تصویر سه‌بعدی محلی با عضلات هدفِ زرد را نشان می‌دهد.
               </p>
-              <p className="mt-2 text-[10px] leading-relaxed text-[#738096]">
-                تصاویر CC0 با هوش مصنوعی ساخته شده‌اند و توسط مربی یا متخصص پزشکی تأیید نشده‌اند؛ برای یادگیری فرم، از راهنمای مربی استفاده کن.
-              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] leading-relaxed text-[#738096]">
+                <span>
+                  تصاویر CC0 با هوش مصنوعی ساخته شده‌اند و تأیید تخصصی نشده‌اند؛ برای یادگیری فرم، از راهنمای مربی استفاده کن.
+                </span>
+                <a
+                  href="https://repdb.co"
+                  target="_blank"
+                  rel="nofollow noreferrer"
+                  className="font-bold text-[#72D8FF] underline decoration-[#72D8FF]/40 underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#72D8FF]"
+                >
+                  Exercise data by RepDB (repdb.co)
+                </a>
+              </div>
             </div>
             <div className="rounded-xl border border-[#263143] bg-[#0B111A] px-4 py-3 text-center">
               <div className="text-2xl font-extrabold text-[#D7FF3E]">{filtered.length.toLocaleString("fa-IR")}</div>

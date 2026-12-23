@@ -5,12 +5,24 @@ import { getExerciseIllustration, getMuscleLabel } from "@/lib/exercise-illustra
 
 const FRAME_HOLD_MS = 1250;
 
+function getFrameLabel(position: string) {
+  const labels: Record<string, string> = {
+    start: "شروع",
+    end: "پایان",
+    mid: "میانی",
+    peak: "اوج",
+    main: "نمونه",
+  };
+  return labels[position] || position;
+}
+
 type ExercisePreviewProps = {
   exerciseName: string;
   englishName?: string | null;
   fallbackSrc?: string | null;
   alt: string;
   showToggle?: boolean;
+  showAttribution?: boolean;
 };
 
 export function ExercisePreview({
@@ -19,6 +31,7 @@ export function ExercisePreview({
   fallbackSrc,
   alt,
   showToggle = true,
+  showAttribution = true,
 }: ExercisePreviewProps) {
   const illustration = getExerciseIllustration(englishName, exerciseName);
   const [viewState, setViewState] = useState<{ key: string; view: "dataset" | "muscles" }>({
@@ -58,7 +71,7 @@ export function ExercisePreview({
           <img
             key={frame.src}
             src={frame.src}
-            alt={index === frameIndex ? `${alt}، وضعیت ${frame.position}` : ""}
+            alt={index === frameIndex ? `${alt}، وضعیت ${getFrameLabel(frame.position)}` : ""}
             aria-hidden={index !== frameIndex}
             loading="lazy"
             decoding="async"
@@ -82,6 +95,17 @@ export function ExercisePreview({
         </div>
       )}
 
+      {showAttribution && showingDataset && illustration?.source === "repdb" && (
+        <a
+          href="https://repdb.co"
+          target="_blank"
+          rel="nofollow noreferrer"
+          className="absolute bottom-2 right-2 z-10 max-w-[calc(100%-5.5rem)] rounded-lg border border-white/15 bg-[#0B1018]/90 px-2 py-1 text-[8px] font-bold leading-3 text-white shadow-lg backdrop-blur transition hover:border-[#72D8FF]/60 hover:text-[#72D8FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#72D8FF]"
+        >
+          Exercise data by RepDB (repdb.co)
+        </a>
+      )}
+
       {canToggleView && (
         <button
           type="button"
@@ -94,10 +118,20 @@ export function ExercisePreview({
               };
             })
           }
-          aria-label={view === "dataset" ? "نمایش تصویر سه‌بعدی با هایلایت عضلات" : "بازگشت به فریم‌های حرکتی CC0"}
+          aria-label={
+            view === "dataset"
+              ? "نمایش تصویر سه‌بعدی با هایلایت عضلات"
+              : illustration?.source === "repdb"
+                ? "بازگشت به تصاویر RepDB"
+                : "بازگشت به فریم‌های حرکتی CC0"
+          }
           className="absolute bottom-2 left-2 z-10 rounded-lg border border-white/15 bg-[#0B1018]/90 px-2.5 py-1.5 text-[10px] font-extrabold text-white shadow-lg backdrop-blur transition hover:border-[#D7FF3E]/50 hover:text-[#D7FF3E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D7FF3E]"
         >
-          {view === "dataset" ? "نمای عضلات" : "فریم‌های حرکت"}
+          {view === "dataset"
+            ? "نمای عضلات"
+            : illustration?.source === "repdb"
+              ? "تصاویر RepDB"
+              : "فریم‌های حرکت"}
         </button>
       )}
     </div>

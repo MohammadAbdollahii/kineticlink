@@ -285,6 +285,7 @@ export function ExerciseGuide({
               fallbackSrc={animationUrl}
               alt={`تصویر حرکت ${resolvedEnglishName || exerciseName}`}
               showToggle={!compact}
+              showAttribution={!compact}
             />
           </div>
           <ExerciseMuscleLegend
@@ -293,11 +294,29 @@ export function ExerciseGuide({
             compact={compact}
           />
           {!compact && (
-            <p className="mt-2 text-[9px] leading-relaxed text-[#738096]">
-              {illustration
-                ? "فریم‌های حرکت از مجموعهٔ CC0 هستند؛ برای دیدن عضلات با رنگ زرد، «نمای عضلات» را انتخاب کن. تصاویر مجموعه با هوش مصنوعی ساخته شده‌اند و تأیید تخصصی نشده‌اند."
-                : "عضلات هدف در نمای سه‌بعدی با رنگ زرد درخشان مشخص شده‌اند."}
-            </p>
+            <div className="mt-2 text-[9px] leading-relaxed text-[#738096]">
+              {illustration?.source === "repdb" ? (
+                <>
+                  <p>
+                    تصویر از بخش رایگان RepDB است؛ «نمای عضلات» نمایش سه‌بعدی محلی با هایلایت زرد را نشان می‌دهد.
+                  </p>
+                  <a
+                    href="https://repdb.co"
+                    target="_blank"
+                    rel="nofollow noreferrer"
+                    className="mt-1 inline-flex font-bold text-[#72D8FF] underline decoration-[#72D8FF]/40 underline-offset-2 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#72D8FF]"
+                  >
+                    Exercise data by RepDB (repdb.co)
+                  </a>
+                </>
+              ) : illustration ? (
+                <p>
+                  فریم‌های حرکت از مجموعهٔ CC0 هستند؛ برای دیدن عضلات با رنگ زرد، «نمای عضلات» را انتخاب کن. تصاویر مجموعه با هوش مصنوعی ساخته شده‌اند و تأیید تخصصی نشده‌اند.
+                </p>
+              ) : (
+                <p>عضلات هدف در نمای سه‌بعدی با رنگ زرد درخشان مشخص شده‌اند.</p>
+              )}
+            </div>
           )}
         </div>
       ) : motion ? (
