@@ -1,10 +1,8 @@
-"use client";
-
 import React from "react";
 import type { LibraryExercise } from "@/lib/types";
 import { getExerciseAnimationUrl } from "@/lib/exercise-animations";
-import { getExerciseLottieAnimationUrl } from "@/lib/exercise-lottie-animations";
-import { LazyLottieExercisePreview } from "./LazyLottieExercisePreview";
+import { getExerciseIllustration } from "@/lib/exercise-illustrations";
+import { ExerciseMuscleLegend, ExercisePreview } from "./ExercisePreview";
 
 type MotionKind = "squat" | "bench" | "deadlift" | "push-up" | "curl";
 
@@ -260,14 +258,9 @@ export function ExerciseGuide({
   const resolvedEnglishName = englishName ?? libraryExercise?.englishName;
   const resolvedInstructions = instructions ?? libraryExercise?.instructions;
   const animationUrl = getExerciseAnimationUrl(resolvedEnglishName, exerciseName);
-  const lottieAnimationUrl = getExerciseLottieAnimationUrl(
-    resolvedEnglishName,
-    exerciseName
-  );
+  const illustration = getExerciseIllustration(resolvedEnglishName, exerciseName);
   const motion = getMotionKind(exerciseName, resolvedEnglishName);
-  if (!lottieAnimationUrl && !animationUrl && !motion && !resolvedInstructions) {
-    return null;
-  }
+  if (!animationUrl && !illustration && !motion && !resolvedInstructions) return null;
 
   return (
     <div
@@ -275,52 +268,35 @@ export function ExerciseGuide({
         compact ? "gap-1.5 p-2" : "gap-2 p-3"
       }`}
     >
-      {lottieAnimationUrl ? (
+      {animationUrl || illustration ? (
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <div className="text-[11px] font-extrabold text-white">انیمیشن برداری حرکت</div>
+            <div className="text-[11px] font-extrabold text-white">
+              {illustration ? "تصویر متحرک حرکت" : "انیمیشن سه‌بعدی حرکت"}
+            </div>
             <div className="rounded-full border border-[#D7FF3E]/20 bg-[#D7FF3E]/8 px-2 py-1 text-[9px] font-bold text-[#D7FF3E]">
               {libraryExercise?.muscle || "عضلات هدف"}
             </div>
           </div>
-          <div
-            className={`relative overflow-hidden rounded-xl border border-[#263143] bg-[#121822] ${
-              compact ? "aspect-video" : "aspect-[5/4]"
-            }`}
-          >
-            <LazyLottieExercisePreview
-              src={lottieAnimationUrl}
+          <div className={`relative overflow-hidden rounded-xl border border-[#263143] bg-[#121822] ${compact ? "aspect-video" : "aspect-[5/4]"}`}>
+            <ExercisePreview
+              exerciseName={exerciseName}
+              englishName={resolvedEnglishName}
               fallbackSrc={animationUrl}
-              alt={`انیمیشن ${resolvedEnglishName || exerciseName}`}
+              alt={`تصویر حرکت ${resolvedEnglishName || exerciseName}`}
+              showToggle={!compact}
             />
           </div>
+          <ExerciseMuscleLegend
+            exerciseName={exerciseName}
+            englishName={resolvedEnglishName}
+            compact={compact}
+          />
           {!compact && (
             <p className="mt-2 text-[9px] leading-relaxed text-[#738096]">
-              انیمیشن حرکت به‌صورت حلقه‌ای پخش می‌شود.
-            </p>
-          )}
-        </div>
-      ) : animationUrl ? (
-        <div>
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <div className="text-[11px] font-extrabold text-white">انیمیشن سه‌بعدی حرکت</div>
-            <div className="rounded-full border border-[#D7FF3E]/20 bg-[#D7FF3E]/8 px-2 py-1 text-[9px] font-bold text-[#D7FF3E]">
-              {libraryExercise?.muscle || "عضلات هدف"}
-            </div>
-          </div>
-          <div className="relative overflow-hidden rounded-xl border border-[#263143] bg-[#121822]">
-            {/* Animated WebP loop (0->1->0 seamless cycle); plain img avoids Next image optimization disabling animation */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={animationUrl}
-              alt={`انیمیشن سه‌بعدی ${resolvedEnglishName || exerciseName} با نمایش عضلات هدف`}
-              className={`block ${compact ? "aspect-video" : "aspect-[5/4]"} w-full bg-[#121822] object-contain`}
-              loading="lazy"
-            />
-          </div>
-          {!compact && (
-            <p className="mt-2 text-[9px] leading-relaxed text-[#738096]">
-              عضلات هدف هر حرکت با رنگ زرد درخشان مشخص شده‌اند.
+              {illustration
+                ? "فریم‌های حرکت از مجموعهٔ CC0 هستند؛ برای دیدن عضلات با رنگ زرد، «نمای عضلات» را انتخاب کن. تصاویر مجموعه با هوش مصنوعی ساخته شده‌اند و تأیید تخصصی نشده‌اند."
+                : "عضلات هدف در نمای سه‌بعدی با رنگ زرد درخشان مشخص شده‌اند."}
             </p>
           )}
         </div>
